@@ -1,4 +1,4 @@
-/* Student flow: one task per screen, thumb-friendly, matches the ConnectPay design */
+/* Student flow: one task per screen, thumb-friendly, matches the Knektpay design */
 .cp-flow { max-width: 480px; margin: 0 auto; padding: 28px 20px 72px; display: flex; flex-direction: column; gap: 22px; }
 .cp-flow h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
 .cp-flow__lead { font-size: 18px; }
@@ -63,8 +63,8 @@
 
 /* Forms inside flow screens: big touch targets */
 .cp-flow .cp-field input:not([type="checkbox"]):not([type="radio"]),
-.cp-flow .cp-field select { min-height: 52px; border-radius: 12px; font-size: 17px; }
-.cp-flow .cp-field textarea { border-radius: 12px; font-size: 17px; }
+.cp-flow .cp-field select { min-height: 52px; border-radius: 10px; font-size: 17px; }
+.cp-flow .cp-field textarea { border-radius: 10px; font-size: 17px; }
 .cp-flow .cp-field label { font-weight: 600; }
 .cp-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .cp-group > legend { padding: 0; margin-bottom: 14px; font: 700 20px var(--cp-display); color: var(--cp-ink); }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { Symbol } from '../components/Logo';
 import { useNavigate } from 'react-router-dom';
 import { adminAPI } from '../api/api';
 import { useAdminAuth } from '../utils/AdminAuthContext';
@@ -513,8 +514,8 @@ function AdminDashboard() {
       {/* ── Left Sidebar Navigation ── */}
       <aside className="bento-sidebar">
         <div className="bento-sidebar-brand">
-          <div className="brand-icon">⚡</div>
-          <span className="brand-title">ConnectPay</span>
+          <Symbol size={36} />
+          <span className="brand-title">Knektpay</span>
           <span className="brand-sub">Admin</span>
         </div>
 
@@ -1193,7 +1194,7 @@ function AdminDashboard() {
               </div>
               <div className="mini-virtual-card">
                 <div className="mini-card-top">
-                  <span className="mini-card-bank">ConnectPay</span>
+                  <span className="mini-card-bank">Knektpay</span>
                   <span className="mini-card-logo">VISA</span>
                 </div>
                 <div className="mini-card-balance">

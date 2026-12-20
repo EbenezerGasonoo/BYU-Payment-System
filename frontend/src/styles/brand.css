@@ -1,0 +1,23 @@
+/* Knektpay brand: wordmark and symbol (see components/Logo.jsx) */
+
+.kp-logo {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cp-display, 'Bricolage Grotesque', sans-serif);
+  font-weight: 800;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--cp-ink, #10241c);
+  white-space: nowrap;
+  text-transform: lowercase;
+}
+.kp-logo--light { color: var(--cp-paper, #f7faf8); }
+.kp-logo__cord { flex: none; width: 0.2em; height: 0.075em; border-radius: 1em; background: currentColor; }
+.kp-logo__shell { flex: none; height: 0.92em; width: auto; margin: 0 -0.02em; transform: translateY(-0.03em); }
+
+.cp-brand { font-size: 26px; font-weight: 800; }
+.cp-brand .kp-logo { font-size: inherit; }
+
+.kp-symbol { display: inline-grid; place-items: center; flex: none; border-radius: 22%; background: var(--cp-brand, #0b4f3a); }
+.kp-symbol svg { width: 62%; height: 62%; }

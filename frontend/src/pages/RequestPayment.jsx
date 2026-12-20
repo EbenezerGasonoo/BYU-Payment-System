@@ -316,7 +316,7 @@ function RequestPayment() {
             ) : (
               <HubtelPayment inline paymentData={paymentData} onSuccess={handlePaymentSuccess} onCancel={handlePaymentCancel} />
             )}
-            <p className="cp-small cp-muted">Approve prompts with your Mobile Money PIN on your phone. Never type your PIN into ConnectPay.</p>
+            <p className="cp-small cp-muted">Approve prompts with your Mobile Money PIN on your phone. Never type your PIN into Knektpay.</p>
           </>
         )}
       </div>

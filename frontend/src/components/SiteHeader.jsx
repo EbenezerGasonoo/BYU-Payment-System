@@ -1,16 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../utils/AuthContext';
-
-export function BrandMark({ size = 28 }) {
-  return (
-    <span className="cp-brand__mark" style={{ width: size, height: size }} aria-hidden="true">
-      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none">
-        <path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2L13.5 2Z" fill="#E8A317" />
-      </svg>
-    </span>
-  );
-}
+import { Wordmark } from './Logo';
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -44,8 +35,7 @@ function SiteHeader() {
     <header className={`cp-header ${open ? 'is-open' : ''}`}>
       <div className="cp-container cp-header__inner">
         <Link to="/" className="cp-brand">
-          <BrandMark />
-          ConnectPay
+          <Wordmark />
         </Link>
 
         <nav className="cp-nav" aria-label="Main">

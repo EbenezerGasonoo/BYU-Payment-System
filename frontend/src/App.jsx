@@ -25,6 +25,7 @@ import { ImpersonationProvider } from './utils/ImpersonationContext';
 import './App.css';
 import './styles/site.css';
 import './styles/flow.css';
+import './styles/brand.css';
 
 // Scroll to #section links (e.g. /#fees), otherwise to the top on page change
 function ScrollManager() {

@@ -90,7 +90,7 @@ export default function Login() {
           </form>
         </div>
         <div className="cp-card__foot cp-auth__switch" style={{ marginTop: 0 }}>
-          New to ConnectPay? <Link to="/register">Create an account</Link>
+          New to Knektpay? <Link to="/register">Create an account</Link>
         </div>
       </div>
     </div>

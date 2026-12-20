@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BrandMark } from './SiteHeader';
+import { Wordmark, BRAND } from './Logo';
 import { SUPPORT } from '../utils/siteInfo';
 
 function SiteFooter() {
@@ -9,8 +9,7 @@ function SiteFooter() {
         <div className="cp-footer__top">
           <div>
             <Link to="/" className="cp-brand">
-              <BrandMark />
-              ConnectPay
+              <Wordmark variant="light" ground={BRAND.ink} />
             </Link>
             <p className="cp-footer__tag">
               Single-use USD cards for BYU-Pathway tuition, paid with Mobile Money in Ghana or Paystack in Nigeria.
@@ -47,10 +46,13 @@ function SiteFooter() {
 
         <div className="cp-footer__legal">
           <p>
-            ConnectPay is an independent service. It is not affiliated with, endorsed by, or operated by
-            BYU-Pathway Worldwide, Brigham Young University, or The Church of Jesus Christ of Latter-day Saints.
+            Knektpay is an independent payment service operated by Encryption Nonce Technology. It is not affiliated with,
+            endorsed by or sponsored by BYU-Pathway Worldwide or Brigham Young University.
           </p>
-          <p>&copy; {new Date().getFullYear()} ConnectPay</p>
+          <p>
+            Payments in Ghana by Hubtel. Payments in Nigeria by Paystack.
+          </p>
+          <p>&copy; {new Date().getFullYear()} Knektpay</p>
         </div>
       </div>
     </footer>

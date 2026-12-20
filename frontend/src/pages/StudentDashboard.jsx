@@ -387,7 +387,7 @@ function StudentDashboard() {
               <h2 id="hero-title" className="cp-hero-card__title">Ready to pay your school?</h2>
               <p>Request a card for the exact amount you owe. Cards are valid for {SERVICE.cardValidity} after they are issued, so request one when you are ready to pay.</p>
               <Link to="/request" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">Request a card</Link>
-              {totalCompletedUsd > 0 && <p className="cp-small cp-muted">Paid through ConnectPay so far: <strong className="cp-num">{formatUsd(totalCompletedUsd)}</strong></p>}
+              {totalCompletedUsd > 0 && <p className="cp-small cp-muted">Paid through Knektpay so far: <strong className="cp-num">{formatUsd(totalCompletedUsd)}</strong></p>}
             </section>
           )}
 
