@@ -6,7 +6,7 @@ const GROUPS = [
     title: 'Getting started',
     items: [
       {
-        q: 'Who can use ConnectPay?',
+        q: 'Who can use Knektpay?',
         a: [
           'BYU-Pathway students in Ghana or Nigeria with a BYU Student ID and an active @byupathway.edu email address.',
           `In Ghana you pay in cedis by Mobile Money. In Nigeria you pay in naira through Paystack by ${SERVICE.nigeriaMethods.join(', ')}. More countries are coming.`
@@ -49,7 +49,7 @@ const GROUPS = [
         q: 'How can I pay?',
         a: [
           `In Ghana: ${SERVICE.networks.join(', ')}. Payments go through Hubtel, and you approve the prompt on your phone.`,
-          `In Nigeria: ${SERVICE.nigeriaMethods.join(', ')} through Paystack. You pay on the Paystack page and are brought back to ConnectPay.`
+          `In Nigeria: ${SERVICE.nigeriaMethods.join(', ')} through Paystack. You pay on the Paystack page and are brought back to Knektpay.`
         ]
       },
       {
@@ -95,7 +95,7 @@ const GROUPS = [
     title: 'Account and problems',
     items: [
       {
-        q: 'I did not get an email from ConnectPay.',
+        q: 'I did not get an email from Knektpay.',
         a: [
           'Check the spam or junk folder of your Pathway inbox. Card details are also shown in your dashboard.',
           'If you still cannot find it, contact support.'
@@ -106,9 +106,9 @@ const GROUPS = [
         a: ['Contact support from the Contact page. We confirm your identity before changing account details.']
       },
       {
-        q: 'Is ConnectPay part of BYU-Pathway?',
+        q: 'Is Knektpay part of BYU-Pathway?',
         a: [
-          'No. ConnectPay is an independent service that helps students in Ghana and Nigeria pay BYU-Pathway fees. It is not affiliated with or endorsed by BYU-Pathway Worldwide.'
+          'No. Knektpay is an independent payment service operated by Encryption Nonce Technology. It helps students in Ghana and Nigeria pay BYU-Pathway fees. It is not affiliated with or endorsed by BYU-Pathway Worldwide.'
         ]
       }
     ]

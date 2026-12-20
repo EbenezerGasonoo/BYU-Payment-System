@@ -29,7 +29,7 @@ const ContactScreen = ({ navigation }) => {
   ];
 
   const handleOpenWhatsApp = () => {
-    const whatsappUrl = 'https://wa.me/233543692272?text=Hello%20ConnectPay%20Support%2C%20I%20need%20assistance%20with%20my%20BYU%20Virtual%20Card.';
+    const whatsappUrl = 'https://wa.me/233543692272?text=Hello%20Knektpay%20Support%2C%20I%20need%20assistance%20with%20my%20BYU%20Virtual%20Card.';
     Linking.openURL(whatsappUrl).catch(() => {
       Alert.alert('Error', 'Unable to open WhatsApp.');
     });
@@ -86,12 +86,12 @@ const ContactScreen = ({ navigation }) => {
         {/* Call & Email row */}
         <View style={styles.actionButtonsRow}>
           <TouchableOpacity style={styles.miniActionCard} onPress={handlePhoneCall}>
-            <Feather name="phone-call" size={18} color="#002E5D" />
+            <Feather name="phone-call" size={18} color="#0b4f3a" />
             <Text style={styles.miniActionText}>Call Desk</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.miniActionCard} onPress={handleEmail}>
-            <Feather name="mail" size={18} color="#002E5D" />
+            <Feather name="mail" size={18} color="#0b4f3a" />
             <Text style={styles.miniActionText}>Email Support</Text>
           </TouchableOpacity>
         </View>
@@ -195,7 +195,7 @@ const ContactScreen = ({ navigation }) => {
       {/* Support Hours Card */}
       <View style={styles.hoursCard}>
         <View style={styles.hoursHeader}>
-          <Feather name="clock" size={16} color="#002E5D" />
+          <Feather name="clock" size={16} color="#0b4f3a" />
           <Text style={styles.hoursTitle}>Operating Hours (Ghana GMT)</Text>
         </View>
         <Text style={styles.hoursText}>Mon – Fri: 9:00 AM – 5:00 PM GMT</Text>
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
   badge: {
     fontSize: 11,
     fontWeight: '800',
-    color: '#002E5D',
+    color: '#0b4f3a',
     letterSpacing: 1,
     marginBottom: 6,
     textTransform: 'uppercase',
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   miniActionText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#002E5D',
+    color: '#0b4f3a',
   },
   form: {
     gap: 14,
@@ -327,8 +327,8 @@ const styles = StyleSheet.create({
     borderColor: colors.inputBorder,
   },
   categoryChipActive: {
-    backgroundColor: '#002E5D',
-    borderColor: '#002E5D',
+    backgroundColor: '#0b4f3a',
+    borderColor: '#0b4f3a',
   },
   categoryChipText: {
     fontSize: 12,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   submitBtn: {
-    backgroundColor: '#002E5D',
+    backgroundColor: '#0b4f3a',
     height: 50,
     borderRadius: 14,
     justifyContent: 'center',
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   hoursTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#002E5D',
+    color: '#0b4f3a',
   },
   hoursText: {
     fontSize: 12,

@@ -17,7 +17,7 @@ function ApproveScreen() {
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
         </span>
       </div>
-      <p className="pd-label">Pay ConnectPay</p>
+      <p className="pd-label">Pay Knektpay</p>
       <p className="pd-amount">GHS 1,840.64</p>
       <p className="pd-sub">USD card · $150.00</p>
       <div className="pd-network">

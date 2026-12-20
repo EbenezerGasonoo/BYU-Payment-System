@@ -10,7 +10,7 @@ export default function App() {
     <SafeAreaProvider>
       <NavigationContainer>
         <AuthProvider>
-          <StatusBar style="light" backgroundColor="#0b0c16" />
+          <StatusBar style="light" backgroundColor="#10241c" />
           <AppNavigator />
         </AuthProvider>
       </NavigationContainer>

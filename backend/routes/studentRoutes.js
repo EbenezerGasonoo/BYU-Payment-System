@@ -70,7 +70,7 @@ router.post('/register', async (req, res) => {
     if (!paymentGatewayService.STUDENT_COUNTRIES.includes(countryCode)) {
       return res.status(400).json({
         success: false,
-        message: 'ConnectPay is available to students in Ghana and Nigeria for now'
+        message: 'Knektpay is available to students in Ghana and Nigeria for now'
       });
     }
     const country = paymentGatewayService.getStudentCountry(countryCode);
@@ -202,7 +202,7 @@ router.patch('/me/country', requireStudent, async (req, res) => {
     if (!paymentGatewayService.STUDENT_COUNTRIES.includes(countryCode)) {
       return res.status(400).json({
         success: false,
-        message: 'ConnectPay is available to students in Ghana and Nigeria for now'
+        message: 'Knektpay is available to students in Ghana and Nigeria for now'
       });
     }
 

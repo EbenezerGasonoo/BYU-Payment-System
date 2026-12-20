@@ -1,11 +1,11 @@
 {
-  "name": "ConnectPay",
-  "short_name": "ConnectPay",
-  "description": "USD virtual cards for BYU-Pathway tuition, paid with Mobile Money",
+  "name": "Knektpay",
+  "short_name": "Knektpay",
+  "description": "Pay your BYU-Pathway fees in cedis or naira with a one-time USD card",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFB81C",
-  "theme_color": "#FFB81C",
+  "background_color": "#F7FAF8",
+  "theme_color": "#0B4F3A",
   "orientation": "portrait-primary",
   "icons": [
     {

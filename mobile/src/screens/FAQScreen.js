@@ -5,8 +5,8 @@ import { colors } from '../theme/colors';
 
 const faqs = [
   {
-    q: 'How does ConnectPay virtual card work for BYU Pathway?',
-    a: 'ConnectPay issues a Visa Virtual Card funded in USD. You can use this card directly on the BYU Pathway portal to pay your tuition and course fees.',
+    q: 'How does Knektpay virtual card work for BYU Pathway?',
+    a: 'Knektpay issues a Visa Virtual Card funded in USD. You can use this card directly on the BYU Pathway portal to pay your tuition and course fees.',
   },
   {
     q: 'Which countries and payment methods are supported?',

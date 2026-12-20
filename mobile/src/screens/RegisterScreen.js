@@ -70,7 +70,7 @@ const RegisterScreen = ({ navigation }) => {
         </TouchableOpacity>
 
         <Text style={styles.title}>Create Account ✨</Text>
-        <Text style={styles.subtitle}>ConnectPay for BYU-Pathway students in Ghana and Nigeria</Text>
+        <Text style={styles.subtitle}>Knektpay for BYU-Pathway students in Ghana and Nigeria</Text>
 
         <View style={styles.form}>
           {/* Country Selector */}

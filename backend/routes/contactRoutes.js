@@ -69,7 +69,7 @@ router.post('/submit', async (req, res) => {
           subject: `🔔 New Support Request - ${subjectLabels[subject]}`,
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2 style="color: #002E5D;">New Support Request</h2>
+              <h2 style="color: #0b4f3a;">New Support Request</h2>
               
               <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
                 <p><strong>From:</strong> ${escapeHtml(name)}</p>
@@ -79,8 +79,8 @@ router.post('/submit', async (req, res) => {
                 <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
               </div>
               
-              <div style="background-color: #fff; padding: 20px; border-left: 4px solid #FFB81C; margin: 20px 0;">
-                <h3 style="color: #002E5D; margin-top: 0;">Message:</h3>
+              <div style="background-color: #fff; padding: 20px; border-left: 4px solid #ffa63d; margin: 20px 0;">
+                <h3 style="color: #0b4f3a; margin-top: 0;">Message:</h3>
                 <p style="color: #333; line-height: 1.6;">${escapeHtml(message).replace(/\n/g, '<br>')}</p>
               </div>
               
@@ -96,10 +96,10 @@ router.post('/submit', async (req, res) => {
         await sendMail({
           from: process.env.EMAIL_USER,
           to: email,
-          subject: '✅ We received your message - Pathway',
+          subject: '✅ We received your message - Knektpay',
           html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-              <h2 style="color: #002E5D;">Thank You for Contacting Us!</h2>
+              <h2 style="color: #0b4f3a;">Thank You for Contacting Us!</h2>
               <p>Hello ${escapeHtml(name)},</p>
               <p>We've received your message and will respond within 24 hours.</p>
               

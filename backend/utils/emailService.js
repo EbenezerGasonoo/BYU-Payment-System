@@ -19,10 +19,10 @@ const notifyAdminNewRequest = async (student, cardRequest) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: process.env.ADMIN_EMAIL,
-      subject: '🔔 New Virtual Card Request - Pathway',
+      subject: '🔔 New Virtual Card Request - Knektpay',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #002E5D;">New Virtual Card Request</h2>
+          <h2 style="color: #0b4f3a;">New Virtual Card Request</h2>
           <p>A student has requested a virtual card for payment.</p>
           
           <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 20px 0;">
@@ -65,15 +65,15 @@ const notifyStudentCardAssigned = async (student, cardRequest) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: student.email,
-      subject: '✅ Virtual Card Assigned - Pathway',
+      subject: '✅ Virtual Card Assigned - Knektpay',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #002E5D;">Your Virtual Card is Ready!</h2>
+          <h2 style="color: #0b4f3a;">Your Virtual Card is Ready!</h2>
           <p>Hello ${student.name},</p>
           <p>Your virtual card has been assigned and is ready for use.</p>
           
           <div style="background-color: #e8f4f8; padding: 20px; border-radius: 5px; margin: 20px 0;">
-            <h3 style="margin-top: 0; color: #002E5D;">Card Details</h3>
+            <h3 style="margin-top: 0; color: #0b4f3a;">Card Details</h3>
             <p><strong>Card Number:</strong> ${cardRequest.virtualCardNumber}</p>
             <p><strong>Expiry Date:</strong> ${cardRequest.cardExpiryDate}</p>
             <p><strong>CVV:</strong> ${cardRequest.cardCVV}</p>
@@ -117,7 +117,7 @@ const notifyStudentCardExpired = async (student, cardRequest) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: student.email,
-      subject: '⏰ Virtual Card Expired - Pathway',
+      subject: '⏰ Virtual Card Expired - Knektpay',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #d9534f;">Virtual Card Expired</h2>
@@ -162,15 +162,15 @@ const sendVerificationEmail = async (student, token) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: student.email,
-      subject: '📧 Verify Your Email - Pathway',
+      subject: '📧 Verify Your Email - Knektpay',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #002E5D;">Verify Your Email Address</h2>
+          <h2 style="color: #0b4f3a;">Verify Your Email Address</h2>
           <p>Hello ${student.name},</p>
           <p>Thank you for registering with the Pathway Virtual Card System. Please verify your email address to activate your account and request cards.</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${verificationLink}" style="background-color: #002E5D; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">Verify Email</a>
+            <a href="${verificationLink}" style="background-color: #0b4f3a; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">Verify Email</a>
           </div>
           
           <p>If the button above doesn't work, copy and paste this link into your browser:</p>
@@ -211,26 +211,26 @@ const sendPasswordResetEmail = async (student, resetToken, resetCode) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: student.email,
-      subject: '🔑 Password Reset Request - ConnectPay',
+      subject: '🔑 Password Reset Request - Knektpay',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-          <div style="background: linear-gradient(135deg, #002E5D 0%, #004B87 100%); color: #ffffff; padding: 24px; text-align: center;">
-            <h1 style="margin: 0; font-size: 24px; font-weight: 700;">ConnectPay</h1>
+          <div style="background: #0b4f3a; color: #ffffff; padding: 24px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 700;">Knektpay</h1>
             <p style="margin: 6px 0 0 0; opacity: 0.9; font-size: 14px;">Password Reset Request</p>
           </div>
           
           <div style="padding: 28px; color: #2d3748; line-height: 1.6;">
             <p>Hello <strong>${student.name}</strong>,</p>
-            <p>We received a request to reset the password for your ConnectPay account associated with <strong>${student.email}</strong>.</p>
+            <p>We received a request to reset the password for your Knektpay account associated with <strong>${student.email}</strong>.</p>
             
             <div style="background-color: #f7fafc; border: 2px dashed #cbd5e0; border-radius: 8px; padding: 18px; text-align: center; margin: 24px 0;">
               <p style="margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #718096; font-weight: 600;">Your 6-Digit Reset Code (OTP)</p>
-              <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #002E5D; margin: 8px 0;">${resetCode}</div>
+              <div style="font-size: 32px; font-weight: 800; letter-spacing: 6px; color: #0b4f3a; margin: 8px 0;">${resetCode}</div>
               <p style="margin: 8px 0 0 0; font-size: 12px; color: #a0aec0;">Valid for 15 minutes</p>
             </div>
             
             <div style="text-align: center; margin: 28px 0;">
-              <a href="${resetLink}" style="background-color: #002E5D; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; box-shadow: 0 4px 12px rgba(0, 46, 93, 0.25);">Reset Password Online →</a>
+              <a href="${resetLink}" style="background-color: #0b4f3a; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; box-shadow: 0 4px 12px rgba(0, 46, 93, 0.25);">Reset Password Online →</a>
             </div>
 
             <p style="font-size: 13px; color: #4a5568;">If the button doesn't work, copy and paste this link into your browser:</p>
@@ -241,7 +241,7 @@ const sendPasswordResetEmail = async (student, resetToken, resetCode) => {
           </div>
           
           <div style="background-color: #f7fafc; padding: 16px; text-align: center; border-top: 1px solid #edf2f7; font-size: 12px; color: #a0aec0;">
-            ConnectPay • West Africa Virtual Card Platform
+            Knektpay is an independent payment service operated by Encryption Nonce Technology. Not affiliated with BYU-Pathway Worldwide or BYU.
           </div>
         </div>
       `
@@ -265,15 +265,15 @@ const sendPasswordChangeConfirmationEmail = async (student) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: student.email,
-      subject: '🔒 Security Alert: Your ConnectPay Password Was Reset',
+      subject: '🔒 Security Alert: Your Knektpay Password Was Reset',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
           <div style="background-color: #2b6cb0; color: #ffffff; padding: 20px; text-align: center;">
-            <h2 style="margin: 0;">ConnectPay Security Notice</h2>
+            <h2 style="margin: 0;">Knektpay Security Notice</h2>
           </div>
           <div style="padding: 24px; color: #2d3748; line-height: 1.6;">
             <p>Hello <strong>${student.name}</strong>,</p>
-            <p>This email confirms that the password for your ConnectPay account (<strong>${student.email}</strong>) was successfully updated.</p>
+            <p>This email confirms that the password for your Knektpay account (<strong>${student.email}</strong>) was successfully updated.</p>
             <p style="background-color: #fffaf0; border-left: 4px solid #dd6b20; padding: 12px; font-size: 13px; color: #744210;">
               If you did not perform this action, please contact support immediately.
             </p>
@@ -300,24 +300,24 @@ const sendWelcomeEmail = async (student, tempPassword) => {
 
   try {
     const mailOptions = {
-      from: `"ConnectPay BYU" <${process.env.EMAIL_USER}>`,
+      from: `"Knektpay" <${process.env.EMAIL_USER}>`,
       to: student.email,
-      subject: '🎉 Welcome to ConnectPay — Your Account is Ready',
+      subject: '🎉 Welcome to Knektpay — Your Account is Ready',
       html: `
         <div style="font-family: 'Segoe UI', sans-serif; background:#0b0c16; color:#e2e8f0; padding:40px; border-radius:16px; max-width:520px; margin:auto;">
           <div style="text-align:center; margin-bottom:28px;">
             <div style="background:linear-gradient(135deg,#6366f1,#8b5cf6); border-radius:50%; width:56px; height:56px; display:inline-flex; align-items:center; justify-content:center; font-size:28px;">⚡</div>
-            <h1 style="color:#c4b5fd; margin:12px 0 4px;">Welcome to ConnectPay</h1>
+            <h1 style="color:#ffa63d; margin:12px 0 4px;">Welcome to Knektpay</h1>
             <p style="color:#94a3b8; margin:0;">BYU Pathway Virtual Card System</p>
           </div>
           <p>Hi <strong style="color:#fff;">${student.name}</strong>,</p>
-          <p>Your ConnectPay student account has been created by the admin team. Here are your login credentials:</p>
+          <p>Your Knektpay student account has been created by the admin team. Here are your login credentials:</p>
           <div style="background:#1a1b2e; border:1px solid #2d2f50; border-radius:12px; padding:20px; margin:20px 0;">
-            <p style="margin:6px 0;"><strong style="color:#a78bfa;">BYU ID:</strong> <code style="color:#fff;">${student.byuId}</code></p>
-            <p style="margin:6px 0;"><strong style="color:#a78bfa;">Temp Password:</strong> <code style="color:#fff; font-size:18px; letter-spacing:2px;">${tempPassword}</code></p>
+            <p style="margin:6px 0;"><strong style="color:#ffa63d;">BYU ID:</strong> <code style="color:#fff;">${student.byuId}</code></p>
+            <p style="margin:6px 0;"><strong style="color:#ffa63d;">Temp Password:</strong> <code style="color:#fff; font-size:18px; letter-spacing:2px;">${tempPassword}</code></p>
           </div>
-          <p style="color:#94a3b8; font-size:13px;">Please log in and change your password immediately. Your account country is set to <strong style="color:#c4b5fd;">${student.countryCode}</strong>.</p>
-          <p style="color:#64748b; font-size:12px; margin-top:32px;">ConnectPay — BYU Pathway West Africa Virtual Card Program</p>
+          <p style="color:#94a3b8; font-size:13px;">Please log in and change your password immediately. Your account country is set to <strong style="color:#ffa63d;">${student.countryCode}</strong>.</p>
+          <p style="color:#64748b; font-size:12px; margin-top:32px;">Knektpay is an independent payment service operated by Encryption Nonce Technology. Not affiliated with BYU-Pathway Worldwide or BYU.</p>
         </div>
       `
     };

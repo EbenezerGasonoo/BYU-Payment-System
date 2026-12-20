@@ -42,7 +42,7 @@ function generateMockVirtualCard(cardholderName, amountUsd) {
 
   return {
     cardNumber,
-    cardholderName: cardholderName || 'ConnectPay Student',
+    cardholderName: cardholderName || 'Knektpay Student',
     expiryDate,
     cvv,
     brand: 'VISA',

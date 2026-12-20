@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../utils/AdminAuthContext';
+import { Symbol } from '../components/Logo';
 import './AdminLogin.css';
 
 export default function AdminLogin() {
@@ -37,8 +38,8 @@ export default function AdminLogin() {
       <div className="admin-login-card">
         {/* Brand */}
         <div className="al-brand">
-          <div className="al-logo">⚡</div>
-          <h1 className="al-title">ConnectPay Admin</h1>
+          <Symbol size={56} />
+          <h1 className="al-title">Knektpay Admin</h1>
           <p className="al-subtitle">Secure administrator access portal</p>
         </div>
 
@@ -99,7 +100,7 @@ export default function AdminLogin() {
 
         {/* Footer note */}
         <p className="al-footer-note">
-          This portal is for authorised ConnectPay administrators only.
+          This portal is for authorised Knektpay administrators only.
           All actions are logged.
         </p>
       </div>

@@ -72,7 +72,7 @@ function FeeCalculator() {
 const QUICK_FAQ = [
   {
     q: 'Why do I need this instead of my bank card?',
-    a: 'Many Ghanaian and Nigerian debit cards are declined on the BYU-Pathway payment portal because of foreign-currency limits. A ConnectPay card is a USD card, so it is charged in dollars like an international card.'
+    a: 'Many Ghanaian and Nigerian debit cards are declined on the BYU-Pathway payment portal because of foreign-currency limits. A Knektpay card is a USD card, so it is charged in dollars like an international card.'
   },
   {
     q: 'How long until I get my card?',
@@ -83,7 +83,7 @@ const QUICK_FAQ = [
     a: `Cards are valid for ${SERVICE.cardValidity} after they are issued. If yours expires before you pay, contact support on WhatsApp straight away with your request reference.`
   },
   {
-    q: 'Who can use ConnectPay?',
+    q: 'Who can use Knektpay?',
     a: 'Students in Ghana or Nigeria with a BYU Student ID and an active @byupathway.edu email address. In Ghana you pay by Mobile Money; in Nigeria you pay through Paystack.'
   }
 ];

@@ -42,7 +42,7 @@ const initiatePayment = async (amount, paymentReference, description, customerNa
     // Hubtel Online Checkout API payload
     const requestBody = {
       totalAmount: amount,
-      description: description || 'BYU Virtual Card Payment',
+      description: description || 'Knektpay card payment',
       callbackUrl: HUBTEL_CALLBACK_URL,
       returnUrl: HUBTEL_RETURN_URL,
       merchantBusinessLogoUrl: '',

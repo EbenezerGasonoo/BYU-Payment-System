@@ -1,5 +1,5 @@
 /* ============================================================
-   ConnectPay public site
+   Knektpay public site
    Plain, utility-first styling: one brand colour, thin borders,
    tabular numbers for money. Loaded after App.css so it wins.
    ============================================================ */
@@ -264,7 +264,7 @@ body {
   background: var(--cp-white);
   overflow: hidden;
 }
-.cp-money-input:focus-within { border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 58, 102, .15); }
+.cp-money-input:focus-within { border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 79, 58, .15); }
 .cp-money-input span {
   padding: 0 14px;
   font: 500 15px var(--cp-mono);
@@ -436,7 +436,7 @@ body {
 .cp-field textarea { resize: vertical; min-height: 140px; }
 .cp-field input:focus,
 .cp-field select:focus,
-.cp-field textarea:focus { outline: 0; border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 58, 102, .15); }
+.cp-field textarea:focus { outline: 0; border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 79, 58, .15); }
 .cp-field small { font-size: 13px; color: var(--cp-muted-2); }
 .cp-field__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .cp-field__row a { font-size: 13px; font-weight: 500; text-decoration: none; }
@@ -596,7 +596,7 @@ body {
   color: var(--cp-ink);
   box-shadow: none;
 }
-.cp-site .login-input:focus { outline: 0; border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 58, 102, .15); }
+.cp-site .login-input:focus { outline: 0; border-color: var(--cp-brand); box-shadow: 0 0 0 3px rgba(11, 79, 58, .15); }
 .cp-site .login-hint { font-size: 13px; color: var(--cp-muted-2); }
 .cp-site .login-field a { color: var(--cp-brand) !important; font-size: 13px !important; }
 .cp-site .login-error {
@@ -847,7 +847,7 @@ body {
 .cp-method strong { font-size: 15px; color: var(--cp-ink); }
 .cp-method.is-active { border-color: var(--cp-brand); box-shadow: 0 0 0 1px var(--cp-brand); }
 
-/* ── ConnectPay new look: display type and primary action ───── */
+/* ── Knektpay new look: display type and primary action ───── */
 .cp-site h1, .cp-site h2, .cp-brand { font-family: var(--cp-display); font-weight: 700; }
 .cp-btn--primary { background: var(--cp-accent); color: var(--cp-ink) !important; }
 .cp-btn--primary:hover:not(:disabled) { background: #f29a2a; }
