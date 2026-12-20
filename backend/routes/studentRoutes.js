@@ -1061,6 +1061,35 @@ router.get('/request/:requestToken', requireStudent, async (req, res) => {
   }
 });
 
+// Rate how easy paying was (once per request, after a card was issued)
+router.post('/request/:requestToken/rating', requireStudent, async (req, res) => {
+  try {
+    const cardRequest = await CardRequest.findOne({ where: { requestToken: req.params.requestToken } });
+    if (!cardRequest || !canAccessStudent(req, cardRequest.studentId)) return notFoundOrForbidden(res);
+
+    const rating = Number(req.body.rating);
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ success: false, message: 'Rating must be a whole number from 1 to 5' });
+    }
+    if (!cardRequest.virtualCardNumber) {
+      return res.status(400).json({ success: false, message: 'You can rate a request once your card has been issued' });
+    }
+    if (cardRequest.ratedAt) {
+      return res.status(409).json({ success: false, message: 'You have already rated this request' });
+    }
+
+    cardRequest.easeRating = rating;
+    cardRequest.easeComment = String(req.body.comment || '').trim().slice(0, 1000) || null;
+    cardRequest.ratedAt = new Date();
+    await cardRequest.save();
+
+    res.json({ success: true, message: 'Thank you. Your rating is saved.' });
+  } catch (error) {
+    console.error('Error saving rating:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
 // GET /api/students/rates - West Africa exchange rates & country configs
 router.get('/rates', async (req, res) => {
   try {

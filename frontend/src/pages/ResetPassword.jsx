@@ -79,173 +79,62 @@ export default function ResetPassword() {
     }
   };
 
+  const mismatch = confirmPassword && newPassword !== confirmPassword;
+
   return (
-    <div className="login-page-wrapper">
-      <div className="login-bg-overlay"></div>
-
-      <div className="login-card">
-        {/* Header */}
-        <div className="login-header">
-          <h1 className="login-title">Choose a new password</h1>
-          <p className="login-subtitle">
-            Use at least 8 characters.
-          </p>
-        </div>
-
-        {success ? (
-          <div style={{ textAlignment: 'center', padding: '20px 0' }}>
-            <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎉</div>
-            <h2 style={{ color: '#002E5D', marginBottom: '12px', fontSize: '20px' }}>
-              Password Reset Complete!
-            </h2>
-            <p style={{ color: '#4a5568', marginBottom: '24px', fontSize: '14px' }}>
-              Your password has been successfully updated. You can now log in using your new credentials.
-            </p>
-            <button
-              onClick={() => navigate('/login')}
-              className="login-btn"
-              style={{ width: '100%' }}
-            >
-              Sign in
-            </button>
+    <div className="cp-auth">
+      <div className="cp-auth__card cp-card">
+        <div className="cp-card__body">
+          <div className="cp-auth__head">
+            <h1 className="cp-h2">Choose a new password</h1>
+            <p>Use at least 8 characters.</p>
           </div>
-        ) : (
-          <form className="login-form" onSubmit={handleSubmit}>
-            {error && (
-              <div className="login-error">
-                {error}
-              </div>
-            )}
 
-            {!token && (
-              <div className="login-field">
-                <label htmlFor="resetCode" className="login-label">
-                  6-Digit OTP Reset Code
-                </label>
-                <input
-                  id="resetCode"
-                  type="text"
-                  className="login-input"
-                  placeholder="e.g. 123456"
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value)}
-                  maxLength={6}
-                  required
-                />
+          {success ? (
+            <div className="cp-form">
+              <div className="cp-alert cp-alert--success" role="status">
+                Your password is updated. Sign in with your new password.
               </div>
-            )}
+              <button type="button" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" onClick={() => navigate('/login')}>Sign in</button>
+            </div>
+          ) : (
+            <form className="cp-form" onSubmit={handleSubmit}>
+              {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
 
-            <div className="login-field">
-              <label htmlFor="newPassword" className="login-label">
-                New Password
-              </label>
-              <div style={{ position: 'relative' }}>
-                <input
-                  id="newPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  className="login-input"
-                  placeholder="Enter new password"
-                  value={newPassword}
-                  onChange={(e) => { setNewPassword(e.target.value); setError(''); }}
-                  required
-                  autoFocus
-                  style={{ paddingRight: '45px' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute',
-                    right: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontSize: '16px'
-                  }}
-                  title={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? '👁️' : '🙈'}
-                </button>
-              </div>
-
-              {/* Password strength meter */}
-              {newPassword && (
-                <div style={{ marginTop: '8px' }}>
-                  <div style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: '4px',
-                    fontSize: '12px',
-                    color: '#718096'
-                  }}>
-                    <span>Password Strength:</span>
-                    <span style={{ fontWeight: 'bold', color: strength.color }}>{strength.label}</span>
-                  </div>
-                  <div style={{
-                    height: '6px',
-                    width: '100%',
-                    backgroundColor: '#edf2f7',
-                    borderRadius: '3px',
-                    overflow: 'hidden'
-                  }}>
-                    <div style={{
-                      height: '100%',
-                      width: `${strength.score}%`,
-                      backgroundColor: strength.color,
-                      transition: 'all 0.3s ease'
-                    }} />
-                  </div>
+              {!token && (
+                <div className="cp-field">
+                  <label htmlFor="resetCode">6-digit code</label>
+                  <input id="resetCode" type="text" inputMode="numeric" value={resetCode} onChange={(e) => setResetCode(e.target.value)} maxLength={6} required />
                 </div>
               )}
-            </div>
 
-            <div className="login-field">
-              <label htmlFor="confirmPassword" className="login-label">
-                Confirm New Password
+              <div className="cp-field">
+                <label htmlFor="newPassword">New password</label>
+                <input id="newPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={newPassword}
+                  onChange={(e) => { setNewPassword(e.target.value); setError(''); }} required autoFocus />
+                {newPassword && <small>Strength: <strong style={{ color: strength.color }}>{strength.label}</strong></small>}
+              </div>
+
+              <div className="cp-field">
+                <label htmlFor="confirmPassword">Confirm new password</label>
+                <input id="confirmPassword" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword}
+                  onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }} required aria-invalid={mismatch ? 'true' : 'false'} />
+                {mismatch && <small style={{ color: 'var(--cp-err)' }}>Passwords do not match.</small>}
+              </div>
+
+              <label className="cp-small" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+                Show passwords
               </label>
-              <input
-                id="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
-                className="login-input"
-                placeholder="Re-enter new password"
-                value={confirmPassword}
-                onChange={(e) => { setConfirmPassword(e.target.value); setError(''); }}
-                required
-              />
-              {confirmPassword && newPassword !== confirmPassword && (
-                <small style={{ color: '#e53e3e', fontSize: '12px', marginTop: '4px', display: 'block' }}>
-                  ❌ Passwords do not match
-                </small>
-              )}
-              {confirmPassword && newPassword === confirmPassword && (
-                <small style={{ color: '#38a169', fontSize: '12px', marginTop: '4px', display: 'block' }}>
-                  ✓ Passwords match
-                </small>
-              )}
-            </div>
 
-            <button
-              type="submit"
-              className="login-btn"
-              disabled={loading || (confirmPassword && newPassword !== confirmPassword)}
-            >
-              {loading ? (
-                <><span className="btn-spinner"></span> Resetting Password…</>
-              ) : (
-                <>Save password</>
-              )}
-            </button>
-          </form>
-        )}
-
-        {/* Footer */}
-        <div className="login-footer">
-          <Link to="/forgot-password" className="login-register-link">
-            Need a new reset link/OTP code?
-          </Link>
+              <button type="submit" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" disabled={loading || mismatch}>
+                {loading ? <><span className="cp-spinner" /> Saving…</> : 'Save password'}
+              </button>
+            </form>
+          )}
+        </div>
+        <div className="cp-card__foot cp-auth__switch" style={{ marginTop: 0 }}>
+          <Link to="/forgot-password">Need a new code?</Link>
         </div>
       </div>
     </div>

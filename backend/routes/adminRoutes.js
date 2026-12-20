@@ -78,19 +78,7 @@ function buildCountryReport(country, requests, float) {
   };
 }
 
-// Middleware to verify admin key
-const verifyAdminKey = (req, res, next) => {
-  const adminKey = req.headers['x-admin-key'];
-
-  if (!adminKey || adminKey !== process.env.ADMIN_KEY) {
-    return res.status(403).json({
-      success: false,
-      message: 'Unauthorized: Invalid admin key'
-    });
-  }
-
-  next();
-};
+const { verifyAdminKey } = require('../middleware/adminAuth');
 
 // Apply admin middleware to all routes
 router.use(verifyAdminKey);

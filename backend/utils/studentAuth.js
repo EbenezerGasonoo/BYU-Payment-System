@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { isValidAdminKey } = require('../middleware/adminAuth');
 const bcrypt = require('bcryptjs');
 const { Student } = require('../models');
 
@@ -77,7 +78,7 @@ const readToken = (token) => {
 
 const isAdminRequest = (req) => {
   const adminKey = req.headers['x-admin-key'];
-  return Boolean(adminKey && process.env.ADMIN_KEY && adminKey === process.env.ADMIN_KEY);
+  return isValidAdminKey(adminKey);
 };
 
 /**

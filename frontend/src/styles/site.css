@@ -5,18 +5,18 @@
    ============================================================ */
 
 :root {
-  --cp-ink: #16202b;
-  --cp-ink-2: #3b4652;
-  --cp-muted-2: #6b7480;
-  --cp-paper: #f6f5f1;
+  --cp-ink: #10241c;
+  --cp-ink-2: #42564c;
+  --cp-muted-2: #4f6259;
+  --cp-paper: #f7faf8;
   --cp-white: #ffffff;
-  --cp-line: #e2dfd7;
-  --cp-line-strong: #cfcbc0;
-  --cp-brand: #0b3a66;
-  --cp-brand-ink: #082c4e;
-  --cp-brand-tint: #e8eef5;
-  --cp-accent: #e8a317;
-  --cp-accent-tint: #fdf4e1;
+  --cp-line: #d3dfd8;
+  --cp-line-strong: #a9b9b1;
+  --cp-brand: #0b4f3a;
+  --cp-brand-ink: #08382a;
+  --cp-brand-tint: #e4f0e9;
+  --cp-accent: #ffa63d;
+  --cp-accent-tint: #ffe7c7;
   --cp-ok: #1d7a4c;
   --cp-ok-tint: #e7f4ec;
   --cp-warn: #9a5b00;
@@ -25,9 +25,10 @@
   --cp-err-tint: #fdecea;
   --cp-r-sm: 6px;
   --cp-r: 10px;
-  --cp-font: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cp-font: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --cp-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --cp-max: 1120px;
+  --cp-display: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
 }
 
 body {
@@ -86,7 +87,7 @@ body {
   transition: background-color .15s, border-color .15s, color .15s;
   white-space: nowrap;
 }
-.cp-btn:focus-visible { outline: 3px solid rgba(11, 58, 102, .35); outline-offset: 2px; }
+.cp-btn:focus-visible { outline: 3px solid rgba(255, 166, 61, .6); outline-offset: 2px; }
 .cp-btn:disabled { opacity: .6; cursor: not-allowed; }
 
 .cp-btn--primary { background: var(--cp-brand); color: #fff !important; }
@@ -107,7 +108,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(246, 245, 241, .94);
+  background: rgba(247, 250, 248, .94);
   backdrop-filter: saturate(1.2) blur(8px);
   border-bottom: 1px solid var(--cp-line);
 }
@@ -845,3 +846,12 @@ body {
 .cp-method > span { display: grid; gap: 2px; }
 .cp-method strong { font-size: 15px; color: var(--cp-ink); }
 .cp-method.is-active { border-color: var(--cp-brand); box-shadow: 0 0 0 1px var(--cp-brand); }
+
+/* ── ConnectPay new look: display type and primary action ───── */
+.cp-site h1, .cp-site h2, .cp-brand { font-family: var(--cp-display); font-weight: 700; }
+.cp-btn--primary { background: var(--cp-accent); color: var(--cp-ink) !important; }
+.cp-btn--primary:hover:not(:disabled) { background: #f29a2a; }
+.cp-btn { border-radius: 12px; }
+.cp-btn--lg { min-height: 56px; }
+.cp-site input:focus-visible, .cp-site select:focus-visible, .cp-site textarea:focus-visible,
+.cp-site a:focus-visible, .cp-site summary:focus-visible { outline: 3px solid var(--cp-accent); outline-offset: 2px; }

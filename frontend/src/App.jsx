@@ -15,6 +15,7 @@ import ResetPassword from './pages/ResetPassword';
 import LiveChat from './components/LiveChat';
 import ProtectedRoute from './components/ProtectedRoute';
 import NotFound from './pages/NotFound';
+import TrackRequest from './pages/TrackRequest';
 import ImpersonationBanner from './components/ImpersonationBanner';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
@@ -23,6 +24,7 @@ import { AdminAuthProvider } from './utils/AdminAuthContext';
 import { ImpersonationProvider } from './utils/ImpersonationContext';
 import './App.css';
 import './styles/site.css';
+import './styles/flow.css';
 
 // Scroll to #section links (e.g. /#fees), otherwise to the top on page change
 function ScrollManager() {
@@ -74,6 +76,14 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <RequestPayment />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/track/:requestToken"
+            element={
+              <ProtectedRoute>
+                <TrackRequest />
               </ProtectedRoute>
             }
           />

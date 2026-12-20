@@ -115,38 +115,41 @@ const GROUPS = [
   }
 ];
 
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
 function FAQ() {
   return (
-    <>
-      <div className="cp-pagehead">
-        <div className="cp-container">
-          <span className="cp-eyebrow">Help</span>
-          <h1 className="cp-h1">Frequently asked questions</h1>
-          <p className="cp-lead">
-            Can't find your answer? <Link to="/contact">Contact support</Link> or message us on{' '}
-            <a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>.
-          </p>
-        </div>
+    <div className="cp-flow cp-flow--wide">
+      <div>
+        <h1>Frequently asked questions</h1>
+        <p className="cp-flow__lead" style={{ marginTop: 8 }}>Quick answers before you pay. Tap a question to open it.</p>
       </div>
 
-      <section className="cp-section--tight" style={{ paddingTop: 8, paddingBottom: 80 }}>
-        <div className="cp-container" style={{ maxWidth: 820 }}>
-          {GROUPS.map((group) => (
-            <div key={group.title} className="cp-faq__group">
-              <h2 className="cp-h3">{group.title}</h2>
-              <div className="cp-faq">
-                {group.items.map((item) => (
-                  <details key={item.q}>
-                    <summary>{item.q}</summary>
-                    <div>{item.a.map((para) => <p key={para}>{para}</p>)}</div>
-                  </details>
-                ))}
-              </div>
-            </div>
+      <nav aria-label="Question groups" className="cp-chips">
+        {GROUPS.map((group) => (
+          <a key={group.title} href={`#${slug(group.title)}`} className="cp-chip">{group.title}</a>
+        ))}
+      </nav>
+
+      {GROUPS.map((group) => (
+        <section key={group.title} id={slug(group.title)} aria-labelledby={`h-${slug(group.title)}`} className="cp-faqgroup">
+          <h2 id={`h-${slug(group.title)}`} className="cp-h3">{group.title}</h2>
+          {group.items.map((item) => (
+            <details key={item.q} className="cp-fold">
+              <summary>{item.q}</summary>
+              <div className="cp-fold__body">{item.a.map((para) => <p key={para}>{para}</p>)}</div>
+            </details>
           ))}
-        </div>
+        </section>
+      ))}
+
+      <section className="cp-hero-card" aria-labelledby="faq-help">
+        <h2 id="faq-help" className="cp-hero-card__title">Still stuck?</h2>
+        <p>WhatsApp is the fastest way to reach us. {SUPPORT.hours}.</p>
+        <a className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>
+        <Link className="cp-btn cp-btn--secondary cp-btn--block" to="/contact">Send a message instead</Link>
       </section>
-    </>
+    </div>
   );
 }
 

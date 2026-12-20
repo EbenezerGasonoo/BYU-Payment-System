@@ -72,120 +72,86 @@ function Contact() {
   };
 
   return (
-    <>
-      <div className="cp-pagehead">
-        <div className="cp-container">
-          <span className="cp-eyebrow">Support</span>
-          <h1 className="cp-h1">Contact support</h1>
-          <p className="cp-lead">
-            WhatsApp is the fastest way to reach us. For anything else, send a message below and we reply by email.
-          </p>
-        </div>
+    <div className="cp-flow cp-flow--wide">
+      <div>
+        <h1>Contact support</h1>
+        <p className="cp-flow__lead" style={{ marginTop: 8 }}>
+          WhatsApp is the fastest way to reach us. For anything else, send a message and we reply by email.
+        </p>
       </div>
 
-      <section style={{ paddingBottom: 80 }}>
-        <div className="cp-container cp-contact">
-          <div className="cp-card">
-            <div className="cp-card__body">
-              {referenceId ? (
-                <div>
-                  <h2 className="cp-h3">Message sent</h2>
-                  <p style={{ marginTop: 8 }}>
-                    We received your message and will reply to {formData.email || 'your email'}.
-                    {referenceId !== 'received' && <> Your reference is <span className="cp-num">{referenceId}</span>.</>}
-                  </p>
-                  <button type="button" className="cp-btn cp-btn--secondary" style={{ marginTop: 20 }} onClick={() => setReferenceId(null)}>
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                <form className="cp-form" onSubmit={handleSubmit}>
-                  <h2 className="cp-h3">Send a message</h2>
+      <section className="cp-hero-card" aria-labelledby="wa-title">
+        <span className={`cp-status ${open ? 'cp-status--open' : 'cp-status--closed'}`}>
+          {open ? 'Support is open now' : 'Support is closed now'}
+        </span>
+        <h2 id="wa-title" className="cp-hero-card__title">Message us on WhatsApp</h2>
+        <p>Fastest for card and payment questions, and anything urgent. {SUPPORT.hours}.</p>
+        <a className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">
+          Open WhatsApp
+        </a>
+      </section>
 
-                  {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
-
-                  <div className="cp-form__grid">
-                    <div className="cp-field">
-                      <label htmlFor="c-name">Full name</label>
-                      <input id="c-name" name="name" value={formData.name} onChange={handleChange} required autoComplete="name" />
-                    </div>
-                    <div className="cp-field">
-                      <label htmlFor="c-byu">BYU Student ID <span className="cp-muted">(optional)</span></label>
-                      <input id="c-byu" name="byuId" value={formData.byuId} onChange={handleChange} inputMode="numeric" />
-                    </div>
-                  </div>
-
-                  <div className="cp-field">
-                    <label htmlFor="c-email">Email</label>
-                    <input id="c-email" name="email" type="email" value={formData.email} onChange={handleChange} required autoComplete="email" />
-                    <small>We reply to this address. Your Pathway email is best.</small>
-                  </div>
-
-                  <div className="cp-field">
-                    <label htmlFor="c-topic">Topic</label>
-                    <select id="c-topic" name="subject" value={formData.subject} onChange={handleChange}>
-                      {TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-                    </select>
-                  </div>
-
-                  <div className="cp-field">
-                    <label htmlFor="c-message">Message</label>
-                    <textarea
-                      id="c-message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      maxLength={1500}
-                      placeholder="Include your request reference if you have one."
-                    />
-                    <small>{formData.message.length} / 1500</small>
-                  </div>
-
-                  <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: 'var(--cp-ink-2)' }}>
-                    <input type="checkbox" name="urgent" checked={formData.urgent} onChange={handleChange} style={{ marginTop: 3 }} />
-                    My fee deadline is within 24 hours
-                  </label>
-
-                  <button type="submit" className="cp-btn cp-btn--primary cp-btn--lg" disabled={loading} style={{ justifySelf: 'start' }}>
-                    {loading ? <><span className="cp-spinner" /> Sending…</> : 'Send message'}
-                  </button>
-                </form>
-              )}
+      <section aria-labelledby="msg-title" className="cp-flow__form">
+        <h2 id="msg-title" className="cp-h3">Or send a message</h2>
+        {referenceId ? (
+          <div className="cp-alert cp-alert--success" role="status">
+            <strong>Message sent.</strong> We will reply to {formData.email || 'your email'}.
+            {referenceId !== 'received' && <> Your reference is <span className="cp-num">{referenceId}</span>.</>}
+            <div style={{ marginTop: 12 }}>
+              <button type="button" className="cp-btn cp-btn--secondary" onClick={() => setReferenceId(null)}>Send another message</button>
             </div>
           </div>
+        ) : (
+          <form className="cp-flow__form" onSubmit={handleSubmit}>
+            {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
 
-          <aside className="cp-card">
-            <div className="cp-channels">
-              <div className="cp-channel">
-                <span className={`cp-status ${open ? 'cp-status--open' : 'cp-status--closed'}`}>
-                  {open ? 'Support is open now' : 'Support is closed now'}
-                </span>
-                <p>{SUPPORT.hours}</p>
-              </div>
-              <div className="cp-channel">
-                <h3>WhatsApp</h3>
-                <p>Fastest for card and payment questions, and anything urgent.</p>
-                <a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">{SUPPORT.whatsappDisplay}</a>
-              </div>
-              <div className="cp-channel">
-                <h3>Phone</h3>
-                <p>During support hours.</p>
-                <a href={SUPPORT.phoneUrl}>{SUPPORT.whatsappDisplay}</a>
-              </div>
-              <div className="cp-channel">
-                <h3>Email</h3>
-                <p>For receipts or longer questions.</p>
-                <a href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a>
-              </div>
-              <div className="cp-channel">
-                <p>Many questions are answered in the <Link to="/faq">FAQ</Link>.</p>
-              </div>
+            <div className="cp-field">
+              <label htmlFor="c-name">Full name</label>
+              <input id="c-name" name="name" value={formData.name} onChange={handleChange} required autoComplete="name" />
             </div>
-          </aside>
-        </div>
+            <div className="cp-field">
+              <label htmlFor="c-email">Email</label>
+              <input id="c-email" name="email" type="email" value={formData.email} onChange={handleChange} required autoComplete="email" />
+              <small>We reply to this address. Your Pathway email is best.</small>
+            </div>
+            <div className="cp-field">
+              <label htmlFor="c-byu">BYU Student ID <span className="cp-muted">(optional)</span></label>
+              <input id="c-byu" name="byuId" value={formData.byuId} onChange={handleChange} inputMode="numeric" />
+            </div>
+            <div className="cp-field">
+              <label htmlFor="c-topic">Topic</label>
+              <select id="c-topic" name="subject" value={formData.subject} onChange={handleChange}>
+                {TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+              </select>
+            </div>
+            <div className="cp-field">
+              <label htmlFor="c-message">Message</label>
+              <textarea id="c-message" name="message" rows={5} value={formData.message} onChange={handleChange} required maxLength={1500}
+                placeholder="Include your request reference if you have one." />
+              <small>{formData.message.length} / 1500</small>
+            </div>
+
+            <label className="cp-check-line">
+              <input type="checkbox" name="urgent" checked={formData.urgent} onChange={handleChange} />
+              <span>My fee deadline is within 24 hours</span>
+            </label>
+
+            <button type="submit" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" disabled={loading}>
+              {loading ? <><span className="cp-spinner" /> Sending…</> : 'Send message'}
+            </button>
+          </form>
+        )}
       </section>
-    </>
+
+      <section aria-labelledby="other-title">
+        <h2 id="other-title" className="cp-h3" style={{ marginBottom: 10 }}>Other ways to reach us</h2>
+        <ul className="cp-hist">
+          <li><a className="cp-hist__row" href={SUPPORT.phoneUrl}><span><strong>Phone</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>During support hours</span></span><span className="cp-num">{SUPPORT.whatsappDisplay}</span></a></li>
+          <li><a className="cp-hist__row" href={`mailto:${SUPPORT.email}`}><span><strong>Email</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Receipts or longer questions</span></span><span>{SUPPORT.email}</span></a></li>
+        </ul>
+        <p className="cp-small cp-muted" style={{ marginTop: 12 }}>Many questions are answered in the <Link to="/faq">FAQ</Link>.</p>
+      </section>
+    </div>
   );
 }
 

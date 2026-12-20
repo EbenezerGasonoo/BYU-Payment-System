@@ -72,6 +72,10 @@ const cardRequestSchema = new mongoose.Schema({
   // Set when a card expired but its issuer has no API, so someone must close it by hand
   needsManualClose:   { type: Boolean, default: false },
   manualClosedAt:     { type: Date, default: null },
+  // Student feedback after paying their school: ease of use 1-5 and what slowed them down
+  easeRating:         { type: Number, min: 1, max: 5, default: null },
+  easeComment:        { type: String, default: null },
+  ratedAt:            { type: Date, default: null },
 }, { timestamps: true, collection: 'cardrequests' });
 
 // Attach a virtual 'student' populate hook so existing code that does
@@ -97,7 +101,7 @@ const contactMessageSchema = new mongoose.Schema({
 // ── ChatMessage (Mongoose / MongoDB) ─────────────────────────────
 const chatMessageSchema = new mongoose.Schema({
   sessionId: { type: String },
-  sender:    { type: String, enum: ['student', 'admin'], default: 'student' },
+  sender:    { type: String, enum: ['user', 'student', 'admin'], default: 'user' },
   message:   { type: String, required: true },
   byuId:     { type: String, default: null },
 }, { timestamps: true, collection: 'chatmessages' });

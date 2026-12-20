@@ -4,7 +4,7 @@ import { formatMoney } from '../utils/countries';
 
 // Sends the student to Paystack's hosted checkout. Paystack redirects back to
 // /request?gateway=paystack&reference=..., where RequestPayment verifies the payment.
-function PaystackPayment({ paymentData, onCancel }) {
+function PaystackPayment({ paymentData, onCancel, inline = false }) {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
 
@@ -27,8 +27,8 @@ function PaystackPayment({ paymentData, onCancel }) {
   };
 
   return (
-    <div className="cp-modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" onClick={onCancel}>
-      <div className="cp-modal__panel cp-card" onClick={(e) => e.stopPropagation()}>
+    <div {...(inline ? {} : { className: 'cp-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pay-title', onClick: onCancel })}>
+      <div className={inline ? 'cp-card' : 'cp-modal__panel cp-card'} onClick={inline ? undefined : (e) => e.stopPropagation()}>
         <div className="cp-card__body">
           <div className="cp-pay__head">
             <h2 id="pay-title" className="cp-h2">Pay for your card</h2>
