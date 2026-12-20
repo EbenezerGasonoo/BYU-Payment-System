@@ -139,9 +139,10 @@ function Home() {
       <section className="hm-hero" ref={heroRef}>
         <div className="cp-container hm-hero__grid">
           <div className="hm-hero__copy">
-            <h1>School fees in dollars. Paid in cedis or naira.</h1>
+            <span className="hm-badge"><span className="hm-badge__dot" aria-hidden="true" />For BYU-Pathway students in Ghana and Nigeria</span>
+            <h1>School fees in dollars. <span className="hm-grad">Paid in cedis or naira.</span></h1>
             <p className="cp-flow__lead">
-              For BYU-Pathway students in Ghana and Nigeria. Pay with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
+              Pay with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
             </p>
             <p className="cp-muted">
               {SERVICE.networks.join(', ')} in Ghana. {(() => { const m = SERVICE.nigeriaMethods.join(', '); return m.charAt(0).toUpperCase() + m.slice(1); })()} in Nigeria.
@@ -159,6 +160,11 @@ function Home() {
                 </>
               )}
             </div>
+            <dl className="hm-stats">
+              <div><dt>Service fee</dt><dd>{SERVICE.feePercent}%</dd></div>
+              <div><dt>Card ready in</dt><dd>{SERVICE.processingTime}</dd></div>
+              <div><dt>Card works for</dt><dd>{SERVICE.cardValidity}</dd></div>
+            </dl>
           </div>
           <FeeCalculator />
         </div>
@@ -193,8 +199,8 @@ function Home() {
               ['Card validity', `${SERVICE.cardValidity} from when the card is issued.`],
               ['Requests', 'One open request at a time. When a card is used or expires, you can request another.'],
               ['Payment methods', `Ghana: ${SERVICE.networks.join(', ')}, through Hubtel. Nigeria: ${SERVICE.nigeriaMethods.join(', ')}, through Paystack.`]
-            ].map(([term, desc]) => (
-              <div key={term}><dt>{term}</dt><dd>{desc}</dd></div>
+            ].map(([term, desc], i) => (
+              <div key={term} className={i === 0 ? 'is-feature' : undefined}><dt>{term}</dt><dd>{desc}</dd></div>
             ))}
           </dl>
         </div>
