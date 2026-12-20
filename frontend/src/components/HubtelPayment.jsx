@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { studentAPI } from '../api/api';
 
-function HubtelPayment({ paymentData, onSuccess, onCancel }) {
+function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
   const [paymentMethod, setPaymentMethod] = useState('momo-hubtel'); // Default to Hubtel
   const [phoneNumber, setPhoneNumber] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -167,8 +167,8 @@ function HubtelPayment({ paymentData, onSuccess, onCancel }) {
   const MANUAL_NAME = 'ENCRYPTION NONCE TECHNOLOGY';
 
   return (
-    <div className="cp-modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" onClick={onCancel}>
-      <div className="cp-modal__panel cp-card" onClick={(e) => e.stopPropagation()}>
+    <div {...(inline ? {} : { className: 'cp-modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pay-title', onClick: onCancel })}>
+      <div className={inline ? 'cp-card' : 'cp-modal__panel cp-card'} onClick={inline ? undefined : (e) => e.stopPropagation()}>
         <div className="cp-card__body">
           <div className="cp-pay__head">
             <h2 id="pay-title" className="cp-h2">Pay for your card</h2>

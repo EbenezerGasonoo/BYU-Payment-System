@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { ContactMessage } = require('../models');
 const { sendMail, isEmailConfigured } = require('../utils/mailer');
+const { isValidAdminKey } = require('../middleware/adminAuth');
 
 // Visitor-supplied text is inserted into HTML emails, so escape it
 const escapeHtml = (value = '') => String(value)
@@ -151,7 +152,7 @@ router.get('/messages', async (req, res) => {
   try {
     // Verify admin key
     const adminKey = req.headers['x-admin-key'];
-    if (!adminKey || adminKey !== process.env.ADMIN_KEY) {
+    if (!isValidAdminKey(adminKey)) {
       return res.status(403).json({
         success: false,
         message: 'Unauthorized: Invalid admin key'
@@ -185,7 +186,7 @@ router.patch('/messages/:id', async (req, res) => {
   try {
     // Verify admin key
     const adminKey = req.headers['x-admin-key'];
-    if (!adminKey || adminKey !== process.env.ADMIN_KEY) {
+    if (!isValidAdminKey(adminKey)) {
       return res.status(403).json({
         success: false,
         message: 'Unauthorized: Invalid admin key'

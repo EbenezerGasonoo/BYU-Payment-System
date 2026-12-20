@@ -73,86 +73,16 @@ function Progress({ current }) {
   );
 }
 
-function CopyRow({ label, value, display, secret, onCopy }) {
-  const [shown, setShown] = useState(!secret);
-  return (
-    <div className="cp-detail">
-      <dt>{label}</dt>
-      <dd>
-        <span className="cp-num cp-detail__value">{shown ? (display || value) : '•••'}</span>
-        <span className="cp-detail__actions">
-          {secret && (
-            <button type="button" className="cp-linkbtn" onClick={() => setShown(!shown)}>
-              {shown ? 'Hide' : 'Show'}
-            </button>
-          )}
-          <button type="button" className="cp-linkbtn" onClick={() => onCopy(value, label)}>Copy</button>
-        </span>
-      </dd>
-    </div>
-  );
-}
-
-function CardDetails({ req, studentName, now, onCopy, onFreeze, freezing }) {
-  const remaining = timeLeft(req.expiresAt, now);
-  const frozen = req.cardStatus === 'frozen';
-  // Digits only: cards entered with spaces would otherwise be regrouped wrongly
-  const number = String(req.virtualCardNumber || '').replace(/\D/g, '');
-  const grouped = number.replace(/(.{4})/g, '$1 ').trim();
-
-  return (
-    <>
-      <div className="cp-card-ready__top">
-        <div>
-          <p className="cp-small cp-muted">USD card for</p>
-          <p className="cp-card-ready__amount cp-num">{formatUsd(req.amount)}</p>
-        </div>
-        {remaining && (
-          <div className={`cp-countdown ${remaining === 'expired' ? 'is-expired' : ''}`}>
-            {remaining === 'expired' ? 'Expired' : <>Expires in <strong className="cp-num">{remaining}</strong></>}
-            <span className="cp-small cp-muted">{formatDate(req.expiresAt)}</span>
-          </div>
-        )}
-      </div>
-
-      {frozen && (
-        <div className="cp-alert cp-alert--info" style={{ marginTop: 16 }}>
-          This card is frozen. Unfreeze it before you pay.
-        </div>
-      )}
-
-      <dl className="cp-details">
-        <CopyRow label="Card number" value={number} display={grouped} onCopy={onCopy} />
-        <CopyRow label="Name on card" value={req.cardholderName || studentName} onCopy={onCopy} />
-        <CopyRow label="Expiry" value={req.cardExpiryDate} onCopy={onCopy} />
-        <CopyRow label="CVV" value={req.cardCVV} secret onCopy={onCopy} />
-      </dl>
-      <p className="cp-small cp-muted" style={{ marginTop: 10 }}>
-        Do not share these details with anyone.
-      </p>
-
-      <div className="cp-actions-row">
-        <a href={BYU_PAYMENT_URL} target="_blank" rel="noopener noreferrer" className="cp-btn cp-btn--primary">
-          Open BYU-Pathway portal
-        </a>
-        <button type="button" className="cp-btn cp-btn--secondary" onClick={onFreeze} disabled={freezing}>
-          {freezing ? 'Updating…' : frozen ? 'Unfreeze card' : 'Freeze card'}
-        </button>
-      </div>
-    </>
-  );
-}
-
-function CurrentRequest({ req, studentName, now, onCopy, onFreeze, freezing, onCancel, cancelling, onRefresh, refreshing }) {
+function Hero({ req, studentName, now, onFreeze, freezing, onCancel, cancelling, onRefresh, refreshing }) {
   const state = describeRequest(req).key;
   const paysWithPaystack = requestCurrency(req) === 'NGN';
   const [payError, setPayError] = useState('');
-  const [openingCheckout, setOpeningCheckout] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const trackPath = `/track/${req.requestToken}`;
 
-  // Reopen Paystack for a naira request the student left before paying
   const payWithPaystack = async () => {
     setPayError('');
-    setOpeningCheckout(true);
+    setOpening(true);
     try {
       const res = await studentAPI.initializePaystack(req.requestToken);
       if (res.success && res.authorizationUrl) {
@@ -163,81 +93,83 @@ function CurrentRequest({ req, studentName, now, onCopy, onFreeze, freezing, onC
     } catch (err) {
       setPayError(err.response?.data?.message || 'Could not open the Paystack checkout.');
     }
-    setOpeningCheckout(false);
+    setOpening(false);
   };
 
-  return (
-    <section className="cp-card cp-dash__current">
-      <div className="cp-card__body">
-        <div className="cp-dash__current-head">
-          <div>
-            <h2 className="cp-h3">Current request</h2>
-            <p className="cp-small cp-muted">
-              Reference <span className="cp-num">{req.requestToken}</span> · {formatDate(req.createdAt)}
-            </p>
-          </div>
-          <StatusBadge req={req} />
+  const meta = (
+    <p className="cp-small cp-muted">
+      Reference <span className="cp-num">{req.requestToken}</span> · {formatDate(req.createdAt)}
+    </p>
+  );
+
+  if (state === 'ready') {
+    const remaining = timeLeft(req.expiresAt, now);
+    const frozen = req.cardStatus === 'frozen';
+    const last4 = String(req.virtualCardNumber || '').replace(/\D/g, '').slice(-4);
+    return (
+      <section className="cp-hero-card" aria-labelledby="hero-title">
+        <h2 id="hero-title" className="cp-hero-card__title">Your card is ready</h2>
+        {remaining && (
+          <p className={`cp-expiry ${remaining === 'expired' ? 'is-expired' : ''}`} role="timer">
+            {remaining === 'expired' ? 'This card has expired' : `Expires in ${remaining}`}
+          </p>
+        )}
+        {frozen && <p className="cp-alert cp-alert--info">This card is frozen. Unfreeze it before you pay.</p>}
+        <div className={`cp-vcard ${frozen ? 'is-frozen' : ''}`}>
+          <div className="cp-vcard__top"><span>One-time USD card</span><strong>{formatUsd(req.amount)}</strong></div>
+          <div className="cp-vcard__number cp-num">•••• •••• •••• {last4}</div>
+          <div className="cp-vcard__bottom"><span>{req.cardholderName || studentName}</span><span>Expiry ••/••</span><span>CVV •••</span></div>
         </div>
+        <Link to={trackPath} className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">Use my card</Link>
+        <button type="button" className="cp-btn cp-btn--secondary cp-btn--block" onClick={onFreeze} disabled={freezing}>
+          {freezing ? 'Updating…' : frozen ? 'Unfreeze card' : 'Freeze card'}
+        </button>
+        {meta}
+      </section>
+    );
+  }
 
+  if (state === 'preparing') {
+    return (
+      <section className="cp-hero-card" aria-labelledby="hero-title">
+        <h2 id="hero-title" className="cp-hero-card__title">Your card is being prepared</h2>
+        <p>Payment received. Your <strong className="cp-num">{formatUsd(req.amount)}</strong> card usually takes {SERVICE.processingTime} ({SUPPORT.hours}). We email you when it is ready.</p>
         <Progress current={state} />
+        <Link to={trackPath} className="cp-btn cp-btn--secondary cp-btn--block">Open step-by-step view</Link>
+        <button type="button" className="cp-btn cp-btn--ghost cp-btn--block" onClick={onRefresh} disabled={refreshing}>
+          {refreshing ? 'Checking…' : 'Check again'}
+        </button>
+        {meta}
+      </section>
+    );
+  }
 
-        {state === 'awaiting' && (
-          <div className="cp-dash__state">
-            <p>
-              We have not received your {paysWithPaystack ? 'Paystack' : 'Mobile Money'} payment of{' '}
-              <strong className="cp-num">{formatRequestPaid(req)}</strong> for a{' '}
-              <strong className="cp-num">{formatUsd(req.amount)}</strong> card yet.
-            </p>
-            {paysWithPaystack ? (
-              <p className="cp-small cp-muted">
-                If you closed the Paystack page before paying, continue to Paystack to finish. If you were charged but this
-                still shows as unpaid, do not pay again: contact support with your reference.
-              </p>
-            ) : (
-              <p className="cp-small cp-muted">
-                If you approved the Hubtel prompt, it can take a few minutes to confirm. If you sent Mobile Money manually, our
-                team confirms it by hand during support hours, so do not cancel. If you did not pay at all, cancel this
-                request and start a new one.
-              </p>
-            )}
-            {payError && <div className="cp-alert cp-alert--error" role="status">{payError}</div>}
-            <div className="cp-actions-row">
-              {paysWithPaystack && (
-                <button type="button" className="cp-btn cp-btn--primary" onClick={payWithPaystack} disabled={openingCheckout}>
-                  {openingCheckout ? 'Opening checkout…' : 'Continue to Paystack'}
-                </button>
-              )}
-              <button type="button" className="cp-btn cp-btn--secondary" onClick={onRefresh} disabled={refreshing}>
-                {refreshing ? 'Checking…' : 'Check again'}
-              </button>
-              <button type="button" className="cp-btn cp-btn--ghost cp-btn--danger" onClick={onCancel} disabled={cancelling}>
-                {cancelling ? 'Cancelling…' : 'Cancel request'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {state === 'preparing' && (
-          <div className="cp-dash__state">
-            <p>
-              Payment received. Your <strong className="cp-num">{formatUsd(req.amount)}</strong> card is being prepared.
-            </p>
-            <p className="cp-small cp-muted">
-              This usually takes {SERVICE.processingTime} ({SUPPORT.hours}). We email your Pathway address when it is ready,
-              and the details appear here.
-            </p>
-            <div className="cp-actions-row">
-              <button type="button" className="cp-btn cp-btn--secondary" onClick={onRefresh} disabled={refreshing}>
-                {refreshing ? 'Checking…' : 'Check again'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {state === 'ready' && (
-          <CardDetails req={req} studentName={studentName} now={now} onCopy={onCopy} onFreeze={onFreeze} freezing={freezing} />
-        )}
-      </div>
+  return (
+    <section className="cp-hero-card" aria-labelledby="hero-title">
+      <h2 id="hero-title" className="cp-hero-card__title">Waiting for your payment</h2>
+      <p>
+        We have not received your {paysWithPaystack ? 'Paystack' : 'Mobile Money'} payment of{' '}
+        <strong className="cp-num">{formatRequestPaid(req)}</strong> for a <strong className="cp-num">{formatUsd(req.amount)}</strong> card yet.
+      </p>
+      <Progress current={state} />
+      <p className="cp-small cp-muted">
+        {paysWithPaystack
+          ? 'If you closed Paystack before paying, continue to finish. If you were charged and this still shows unpaid, do not pay again: contact support with your reference.'
+          : 'A Hubtel prompt can take a few minutes to confirm. Manual Mobile Money is confirmed by our team in support hours, so do not cancel. If you did not pay at all, cancel and start again.'}
+      </p>
+      {payError && <div className="cp-alert cp-alert--error" role="status">{payError}</div>}
+      {paysWithPaystack && (
+        <button type="button" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" onClick={payWithPaystack} disabled={opening}>
+          {opening ? 'Opening checkout…' : 'Continue to Paystack'}
+        </button>
+      )}
+      <button type="button" className="cp-btn cp-btn--secondary cp-btn--block" onClick={onRefresh} disabled={refreshing}>
+        {refreshing ? 'Checking…' : 'Check again'}
+      </button>
+      <button type="button" className="cp-btn cp-btn--ghost cp-btn--danger cp-btn--block" onClick={onCancel} disabled={cancelling}>
+        {cancelling ? 'Cancelling…' : 'Cancel request'}
+      </button>
+      {meta}
     </section>
   );
 }
@@ -314,34 +246,22 @@ function CountrySetting({ student, locked, onSaved }) {
 function History({ requests }) {
   if (requests.length === 0) return null;
   return (
-    <section className="cp-card">
-      <div className="cp-card__body" style={{ paddingBottom: 8 }}>
-        <h2 className="cp-h3">History</h2>
-      </div>
-      <div className="cp-table-wrap">
-        <table className="cp-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Reference</th>
-              <th className="is-num">Card</th>
-              <th className="is-num">Paid</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {requests.map((req) => (
-              <tr key={req._id || req.id}>
-                <td data-label="Date">{formatDate(req.createdAt)}</td>
-                <td data-label="Reference"><span className="cp-num">{req.requestToken || '—'}</span></td>
-                <td data-label="Card" className="is-num cp-num">{formatUsd(req.amount)}</td>
-                <td data-label="Paid" className="is-num cp-num">{formatRequestPaid(req)}</td>
-                <td data-label="Status"><StatusBadge req={req} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <section aria-labelledby="hist-title">
+      <h2 id="hist-title" className="cp-h3" style={{ marginBottom: 10 }}>Past requests</h2>
+      <ul className="cp-hist">
+        {requests.map((req) => (
+          <li key={req._id || req.id}>
+            <Link to={`/track/${req.requestToken}`} className="cp-hist__row">
+              <span>
+                <strong className="cp-num">{formatUsd(req.amount)}</strong>
+                <span className="cp-small cp-muted"> · {formatRequestPaid(req)}</span>
+                <span className="cp-small cp-muted" style={{ display: 'block' }}>{formatDate(req.createdAt)} · <span className="cp-num">{req.requestToken || '—'}</span></span>
+              </span>
+              <StatusBadge req={req} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -382,15 +302,6 @@ function StudentDashboard() {
   }, [byuId]);
 
   useEffect(() => { load(); }, [load]);
-
-  const copy = async (text, label) => {
-    try {
-      await navigator.clipboard.writeText(text || '');
-      showToast(`${label} copied`);
-    } catch {
-      showToast('Could not copy. Select the text instead.');
-    }
-  };
 
   const requests = data?.cardRequests || [];
   const current = requests.find(isOpen) || null;
@@ -435,93 +346,72 @@ function StudentDashboard() {
   };
 
   return (
-    <div className="cp-dash">
-      <div className="cp-container">
-        <header className="cp-dash__head">
-          <div>
-            <h1 className="cp-h2">{firstName ? `Hello, ${firstName}` : 'Your account'}</h1>
-            <p className="cp-small cp-muted">
-              BYU ID <span className="cp-num">{byuId}</span>
-              {student?.email && <> · {student.email}</>}
-            </p>
-          </div>
-          <div className="cp-actions-row" style={{ marginTop: 0 }}>
-            <button type="button" className="cp-btn cp-btn--secondary" onClick={() => load({ quiet: true })} disabled={refreshing || loading}>
-              {refreshing ? 'Refreshing…' : 'Refresh'}
-            </button>
-            {!current && <Link to="/request" className="cp-btn cp-btn--primary">Request a card</Link>}
-          </div>
-        </header>
+    <div className="cp-flow cp-flow--wide">
+      <header className="cp-dash__head">
+        <div>
+          <h1>{firstName ? `Hello, ${firstName}` : 'Your account'}</h1>
+          <p className="cp-small cp-muted">BYU ID <span className="cp-num">{byuId}</span>{student?.email && <> · {student.email}</>}</p>
+        </div>
+        <button type="button" className="cp-btn cp-btn--ghost" onClick={() => load({ quiet: true })} disabled={refreshing || loading}>
+          {refreshing ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </header>
 
-        {error && <div className="cp-alert cp-alert--error" role="alert" style={{ marginBottom: 20 }}>{error}</div>}
+      {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
 
-        {student && student.isVerified === false && (
-          <div className="cp-note" style={{ marginBottom: 20 }}>
-            <strong>Confirm your email to request a card.</strong> Open the link we sent to {student.email}. Check spam if
-            you cannot find it, or <Link to="/contact">contact support</Link>.
-          </div>
-        )}
+      {student && student.isVerified === false && (
+        <div className="cp-note">
+          <strong>Confirm your email to request a card.</strong> Open the link we sent to {student.email}. Check spam, or{' '}
+          <Link to="/contact">contact support</Link>.
+        </div>
+      )}
 
-        {loading ? (
-          <div className="cp-card"><div className="cp-card__body cp-muted">Loading your account…</div></div>
-        ) : (
-          <div className="cp-dash__grid">
-            <div className="cp-dash__main">
-              {current ? (
-                <CurrentRequest
-                  req={current}
-                  studentName={student?.name || user?.name}
-                  now={now}
-                  onCopy={copy}
-                  onFreeze={handleFreeze}
-                  freezing={freezing}
-                  onCancel={handleCancel}
-                  cancelling={cancelling}
-                  onRefresh={() => load({ quiet: true })}
-                  refreshing={refreshing}
-                />
-              ) : (
-                <section className="cp-card">
-                  <div className="cp-card__body">
-                    <h2 className="cp-h3">No open request</h2>
-                    <p style={{ marginTop: 8 }}>
-                      When your BYU-Pathway payment is due, request a card for the exact amount. Cards are valid for{' '}
-                      {SERVICE.cardValidity} after they are issued, so request one when you are ready to pay.
-                    </p>
-                    <div className="cp-actions-row">
-                      <Link to="/request" className="cp-btn cp-btn--primary">Request a card</Link>
-                    </div>
-                  </div>
-                </section>
-              )}
+      {loading ? (
+        <p role="status"><span className="cp-spinner" /> Loading your account…</p>
+      ) : (
+        <>
+          {current ? (
+            <Hero
+              req={current}
+              studentName={student?.name || user?.name}
+              now={now}
+              onFreeze={handleFreeze}
+              freezing={freezing}
+              onCancel={handleCancel}
+              cancelling={cancelling}
+              onRefresh={() => load({ quiet: true })}
+              refreshing={refreshing}
+            />
+          ) : (
+            <section className="cp-hero-card" aria-labelledby="hero-title">
+              <h2 id="hero-title" className="cp-hero-card__title">Ready to pay your school?</h2>
+              <p>Request a card for the exact amount you owe. Cards are valid for {SERVICE.cardValidity} after they are issued, so request one when you are ready to pay.</p>
+              <Link to="/request" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">Request a card</Link>
+              {totalCompletedUsd > 0 && <p className="cp-small cp-muted">Paid through ConnectPay so far: <strong className="cp-num">{formatUsd(totalCompletedUsd)}</strong></p>}
+            </section>
+          )}
 
-              <History requests={past} />
-            </div>
+          <History requests={past} />
 
-            <aside className="cp-dash__side">
-              <HowToPay />
-              {student && (
-                <CountrySetting
-                  student={student}
-                  locked={Boolean(current && describeRequest(current).key === 'awaiting')}
-                  onSaved={(updated, msg) => {
-                    if (updated) setData((prev) => ({ ...prev, student: updated }));
-                    showToast(msg || 'Country updated');
-                  }}
-                />
-              )}
-              {totalCompletedUsd > 0 && (
-                <section className="cp-card">
-                  <div className="cp-card__body">
-                    <p className="cp-small cp-muted">Paid through ConnectPay</p>
-                    <p className="cp-card-ready__amount cp-num">{formatUsd(totalCompletedUsd)}</p>
-                  </div>
-                </section>
-              )}
-            </aside>
-          </div>
-        )}
-      </div>
+          <details className="cp-fold">
+            <summary>How to pay with your card</summary>
+            <HowToPay />
+          </details>
+          {student && (
+            <details className="cp-fold">
+              <summary>Country and currency</summary>
+              <CountrySetting
+                student={student}
+                locked={Boolean(current && describeRequest(current).key === 'awaiting')}
+                onSaved={(updated, msg) => {
+                  if (updated) setData((prev) => ({ ...prev, student: updated }));
+                  showToast(msg || 'Country updated');
+                }}
+              />
+            </details>
+          )}
+        </>
+      )}
 
       {toast && <div className="cp-toast" role="status">{toast}</div>}
     </div>

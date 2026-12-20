@@ -37,7 +37,8 @@ function AdminChat({ adminKey }) {
       newSocket.emit('join-chat', { 
         sessionId: 'admin-all', 
         userName: 'Admin', 
-        isAdmin: true 
+        isAdmin: true, 
+        adminKey 
       });
 
       // Request active chats
@@ -149,7 +150,8 @@ function AdminChat({ adminKey }) {
       socket.emit('join-chat', {
         sessionId: session.sessionId,
         userName: 'Admin',
-        isAdmin: true
+        isAdmin: true,
+        adminKey
       });
     }
   };

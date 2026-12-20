@@ -53,87 +53,44 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page-wrapper">
-      {/* Decorative Background */}
-      <div className="login-bg-overlay"></div>
+    <div className="cp-auth">
+      <div className="cp-auth__card cp-card">
+        <div className="cp-card__body">
+          <div className="cp-auth__head">
+            <h1 className="cp-h2">Sign in</h1>
+            <p>Use your BYU Student ID and password.</p>
+          </div>
 
-      <div className="login-card">
-        {/* Header */}
-        <div className="login-header">
-          <h1 className="login-title">Sign in</h1>
-          <p className="login-subtitle">Use your BYU Student ID and password.</p>
-        </div>
-
-        {/* Form */}
-        <form className="login-form" onSubmit={handleLogin}>
           {error && (
-            <div className="login-error">
+            <div className="cp-alert cp-alert--error" style={{ marginBottom: 18 }} role="alert">
               {error}
-              {needsPassword && (
-                <> <Link to="/forgot-password" style={{ fontWeight: 600 }}>Set your password</Link></>
-              )}
+              {needsPassword && <> <Link to="/forgot-password">Set your password</Link></>}
             </div>
           )}
 
-          <div className="login-field">
-            <label htmlFor="byuId" className="login-label">
-              BYU Student ID
-            </label>
-            <input
-              id="byuId"
-              type="text"
-              className="login-input"
-              placeholder="e.g. 1234567 or 12345678"
-              value={byuId}
-              onChange={(e) => { setByuId(e.target.value); setError(''); }}
-              pattern="[0-9]{7,8}"
-              maxLength={8}
-              required
-              autoFocus
-            />
-            <small className="login-hint">Enter your 7–8 digit BYU Student ID number</small>
-          </div>
-
-          <div className="login-field">
-            <label htmlFor="password" className="login-label">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              className="login-input"
-              placeholder="Your password"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); setError(''); }}
-              autoComplete="current-password"
-              required
-            />
-            <div style={{ textAlign: 'right', marginTop: '6px' }}>
-              <Link to="/forgot-password" style={{ color: '#002E5D', fontSize: '13px', textDecoration: 'none', fontWeight: '500' }}>
-                Forgot password?
-              </Link>
+          <form className="cp-form" onSubmit={handleLogin}>
+            <div className="cp-field">
+              <label htmlFor="byuId">BYU Student ID</label>
+              <input id="byuId" type="text" inputMode="numeric" placeholder="7 or 8 digits" value={byuId}
+                onChange={(e) => { setByuId(e.target.value); setError(''); }}
+                pattern="[0-9]{7,8}" maxLength={8} required autoFocus />
             </div>
-          </div>
-
-          <button
-            type="submit"
-            className="login-btn"
-            disabled={loading}
-          >
-            {loading ? (
-              <><span className="btn-spinner"></span> Signing in…</>
-            ) : (
-              <>Sign in</>
-            )}
-          </button>
-        </form>
-
-        {/* Footer */}
-        <div className="login-footer">
-          <p>New to ConnectPay?</p>
-          <Link to="/register" className="login-register-link">
-            Create an account
-          </Link>
+            <div className="cp-field">
+              <div className="cp-field__row">
+                <label htmlFor="password">Password</label>
+                <Link to="/forgot-password">Forgot password?</Link>
+              </div>
+              <input id="password" type="password" value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                autoComplete="current-password" required />
+            </div>
+            <button type="submit" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" disabled={loading}>
+              {loading ? <><span className="cp-spinner" /> Signing in…</> : 'Sign in'}
+            </button>
+          </form>
+        </div>
+        <div className="cp-card__foot cp-auth__switch" style={{ marginTop: 0 }}>
+          New to ConnectPay? <Link to="/register">Create an account</Link>
         </div>
       </div>
     </div>

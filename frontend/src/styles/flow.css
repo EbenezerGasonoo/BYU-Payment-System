@@ -1,0 +1,62 @@
+/* Student flow: one task per screen, thumb-friendly, matches the ConnectPay design */
+.cp-flow { max-width: 480px; margin: 0 auto; padding: 28px 20px 72px; display: flex; flex-direction: column; gap: 22px; }
+.cp-flow h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; }
+.cp-flow__lead { font-size: 18px; }
+
+.cp-steps-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cp-steps-list li { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: 12px; border: 1.5px solid var(--cp-line); background: #fff; }
+.cp-steps-list li span { font-size: 15px; color: var(--cp-muted-2); }
+.cp-steps-list li.is-done { background: var(--cp-brand-tint); border-color: var(--cp-brand-tint); }
+.cp-steps-list li.is-current { background: var(--cp-brand); border-color: var(--cp-brand); color: #fff; }
+.cp-steps-list li.is-current span { color: #dcebe3; }
+
+.cp-vcard {
+  box-sizing: border-box; min-height: 206px; padding: 22px; border-radius: 18px;
+  background: var(--cp-brand); color: #fff; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 18px; font-variant-numeric: tabular-nums;
+}
+.cp-vcard__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cp-vcard__top strong { font-size: 24px; }
+.cp-vcard__number { font-size: 23px; font-weight: 600; letter-spacing: .02em; word-break: break-all; }
+.cp-vcard__bottom { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; flex-wrap: wrap; }
+.cp-vcard.is-frozen { background: #4f6259; }
+
+.cp-expiry { margin: 0; padding: 12px 16px; border-radius: 10px; background: var(--cp-accent-tint); font-weight: 600; color: var(--cp-ink); }
+.cp-expiry.is-expired { background: var(--cp-err-tint); color: var(--cp-err); }
+
+.cp-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.cp-scale button {
+  height: 64px; border-radius: 12px; border: 2px solid var(--cp-line-strong); background: #fff;
+  color: var(--cp-ink); font: 700 22px var(--cp-font); cursor: pointer;
+}
+.cp-scale button[aria-pressed="true"] { background: var(--cp-brand); border-color: var(--cp-brand); color: #fff; }
+.cp-scale-legend { display: flex; justify-content: space-between; font-size: 15px; color: var(--cp-muted-2); }
+
+.cp-flow textarea {
+  box-sizing: border-box; width: 100%; padding: 14px; border: 1.5px solid var(--cp-line-strong);
+  border-radius: 12px; background: #fff; color: var(--cp-ink); font: 400 17px var(--cp-font); resize: none;
+}
+.cp-flow__spacer { flex: 1; }
+
+/* Request screens */
+.cp-bigmoney { box-sizing: border-box; width: 100%; height: 76px; padding: 0 18px; border: 2px solid var(--cp-brand); border-radius: 12px; background: #fff; color: var(--cp-ink); font: 700 40px var(--cp-font); font-variant-numeric: tabular-nums; }
+.cp-flow__form { display: flex; flex-direction: column; gap: 22px; }
+.cp-rows--tint { padding: 18px; border-radius: 14px; background: var(--cp-brand-tint); margin: 0; }
+.cp-check-line { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; color: var(--cp-ink); min-height: 44px; }
+.cp-check-line input { width: 22px; height: 22px; margin-top: 1px; }
+.cp-alert--warning { background: var(--cp-warn-tint); color: var(--cp-warn); }
+
+.cp-flow .cp-pay__head { display: none; }
+.cp-flow .cp-rows { margin-top: 0; }
+
+/* Dashboard */
+.cp-flow--wide { max-width: 720px; }
+.cp-dash__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.cp-hero-card { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 18px; background: #fff; border: 1.5px solid var(--cp-line); }
+.cp-hero-card__title { font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+.cp-hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-hist__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; min-height: 56px; border-radius: 12px; border: 1.5px solid var(--cp-line); background: #fff; text-decoration: none; color: var(--cp-ink); }
+.cp-hist__row:hover { border-color: var(--cp-brand); }
+.cp-fold { border: 1.5px solid var(--cp-line); border-radius: 12px; background: #fff; }
+.cp-fold > summary { padding: 16px; min-height: 24px; font-weight: 600; cursor: pointer; }
+.cp-fold > section { border: 0; box-shadow: none; }

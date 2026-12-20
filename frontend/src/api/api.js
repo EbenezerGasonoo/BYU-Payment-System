@@ -133,6 +133,11 @@ export const studentAPI = {
     return response.data;
   },
 
+  submitRating: async (requestToken, data) => {
+    const response = await axios.post(`${API_BASE_URL}/student/request/${encodeURIComponent(requestToken)}/rating`, data);
+    return response.data;
+  },
+
   forgotPassword: async (emailOrByuId) => {
     const response = await axios.post(`${API_BASE_URL}/student/forgot-password`, { emailOrByuId });
     return response.data;
