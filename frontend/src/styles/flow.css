@@ -60,3 +60,12 @@
 .cp-fold { border: 1.5px solid var(--cp-line); border-radius: 12px; background: #fff; }
 .cp-fold > summary { padding: 16px; min-height: 24px; font-weight: 600; cursor: pointer; }
 .cp-fold > section { border: 0; box-shadow: none; }
+
+/* Forms inside flow screens: big touch targets */
+.cp-flow .cp-field input:not([type="checkbox"]):not([type="radio"]),
+.cp-flow .cp-field select { min-height: 52px; border-radius: 12px; font-size: 17px; }
+.cp-flow .cp-field textarea { border-radius: 12px; font-size: 17px; }
+.cp-flow .cp-field label { font-weight: 600; }
+.cp-group { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.cp-group > legend { padding: 0; margin-bottom: 14px; font: 700 20px var(--cp-display); color: var(--cp-ink); }
+.cp-flow .cp-auth__switch { margin: 0; text-align: center; }
