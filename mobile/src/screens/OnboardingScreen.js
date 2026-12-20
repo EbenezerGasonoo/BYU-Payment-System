@@ -5,7 +5,7 @@ import { colors } from '../theme/colors';
 
 const OnboardingScreen = ({ navigation }) => {
   return (
-    <LinearGradient colors={['#0b0c16', '#151628']} style={styles.container}>
+    <LinearGradient colors={['#10241c', '#10241c']} style={styles.container}>
       <View style={styles.content}>
         <View style={styles.badge}>
           <Text style={styles.badgeText}>BYU PATHWAY WEST AFRICA</Text>

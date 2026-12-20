@@ -1,6 +1,7 @@
 /*
   Draws the Knektpay symbol (paper cowrie on a forest tile) into
-  public/favicon.svg, public/favicon.ico and public/icons/icon-*.png.
+  public/favicon.svg, public/favicon.ico, public/icons/icon-*.png and the
+  Expo icons in ../mobile/assets.
   No dependencies: a small anti-aliased rasteriser and a PNG writer.
 
   Run from the frontend folder:  node scripts/make-brand-icons.cjs
@@ -52,19 +53,26 @@ const inTile = (x, y, r) => {
   return x >= 0 && x <= 100 && y >= 0 && y <= 100 && Math.hypot(x - cx, y - cy) <= r;
 };
 
-// Colour of one point of the 100 x 100 symbol, or null when it is outside the tile.
-const sample = (x, y, radius) => {
-  if (!inTile(x, y, radius)) return null;
-  if (inShell(x, y)) return inTooth(x, y) || !inSlit(x, y) ? PAPER : FOREST;
-  return FOREST;
+// Colour of one point of the 100 x 100 symbol, or null when it is transparent.
+// opts.tile: draw the forest tile (default). opts.scale: shrink the cowrie inside the canvas.
+// opts.mono: draw only the cowrie shape in one colour (Android themed icon).
+const sample = (x, y, radius, opts = {}) => {
+  const tile = opts.tile !== false;
+  if (tile && !inTile(x, y, radius)) return null;
+  if (opts.scale) { x = 50 + (x - 50) / opts.scale; y = 50 + (y - 50) / opts.scale; }
+  if (inShell(x, y)) {
+    if (opts.mono) return inTooth(x, y) || !inSlit(x, y) ? [0, 0, 0] : null;
+    return inTooth(x, y) || !inSlit(x, y) ? PAPER : (tile ? FOREST : null);
+  }
+  return tile ? FOREST : null;
 };
 
-function render(size, radius) {
+function render(size, radius, opts) {
   const ss = 4, px = Buffer.alloc(size * size * 4);
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     let r = 0, g = 0, b = 0, a = 0;
     for (let sj = 0; sj < ss; sj++) for (let si = 0; si < ss; si++) {
-      const c = sample(((i + (si + 0.5) / ss) / size) * 100, ((j + (sj + 0.5) / ss) / size) * 100, radius);
+      const c = sample(((i + (si + 0.5) / ss) / size) * 100, ((j + (sj + 0.5) / ss) / size) * 100, radius, opts);
       if (c) { r += c[0]; g += c[1]; b += c[2]; a += 1; }
     }
     const o = (j * size + i) * 4, n = ss * ss;
@@ -86,6 +94,18 @@ function png(size, px) {
 const pub = path.join(__dirname, '..', 'public');
 // PNG app icons are full-bleed squares: iOS and Android round them, and transparent corners turn black on iOS.
 for (const s of [72, 96, 128, 144, 152, 192, 384, 512]) fs.writeFileSync(path.join(pub, 'icons', `icon-${s}x${s}.png`), png(s, render(s, 0)));
+
+// Mobile app assets (Expo)
+const mobile = path.join(__dirname, '..', '..', 'mobile', 'assets');
+if (fs.existsSync(mobile)) {
+  const solid = (size) => { const b = Buffer.alloc(size * size * 4); for (let i = 0; i < size * size; i++) { b[i * 4] = FOREST[0]; b[i * 4 + 1] = FOREST[1]; b[i * 4 + 2] = FOREST[2]; b[i * 4 + 3] = 255; } return b; };
+  fs.writeFileSync(path.join(mobile, 'icon.png'), png(1024, render(1024, 0)));
+  fs.writeFileSync(path.join(mobile, 'splash-icon.png'), png(1024, render(1024, 22)));
+  fs.writeFileSync(path.join(mobile, 'favicon.png'), png(48, render(48, 22)));
+  fs.writeFileSync(path.join(mobile, 'android-icon-background.png'), png(512, solid(512)));
+  fs.writeFileSync(path.join(mobile, 'android-icon-foreground.png'), png(512, render(512, 0, { tile: false, scale: 0.62 })));
+  fs.writeFileSync(path.join(mobile, 'android-icon-monochrome.png'), png(432, render(432, 0, { tile: false, scale: 0.62, mono: true })));
+}
 
 // favicon.ico: one 32 x 32 PNG image with the rounded tile
 const ico32 = png(32, render(32, 22));

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../theme/colors';
 
@@ -12,20 +12,14 @@ const SplashScreen = ({ navigation }) => {
   }, [navigation]);
 
   return (
-    <LinearGradient colors={['#0b0c16', '#101120', '#1a1b2e']} style={styles.container}>
-      <View style={styles.logoPill}>
-        <Text style={styles.logoIcon}>⚡</Text>
-      </View>
-      <Text style={styles.title}>ConnectPay</Text>
-      <Text style={styles.subtitle}>West Africa Virtual Card Platform</Text>
+    <LinearGradient colors={['#10241c', '#10241c']} style={styles.container}>
+      <Image source={require('../../assets/icon.png')} style={styles.logoImage} />
+      <Text style={styles.title}>Knektpay</Text>
+      <Text style={styles.subtitle}>Pay your BYU-Pathway fees in cedis or naira</Text>
 
       <View style={styles.flagStrip}>
         <Text style={styles.flag}>🇬🇭</Text>
         <Text style={styles.flag}>🇳🇬</Text>
-        <Text style={styles.flag}>🇸🇳</Text>
-        <Text style={styles.flag}>🇨🇮</Text>
-        <Text style={styles.flag}>🇨🇲</Text>
-        <Text style={styles.flag}>🇹🇬</Text>
       </View>
     </LinearGradient>
   );
@@ -52,8 +46,11 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     elevation: 12,
   },
-  logoIcon: {
-    fontSize: 40,
+  logoImage: {
+    width: 88,
+    height: 88,
+    borderRadius: 22,
+    marginBottom: 20,
   },
   title: {
     fontSize: 32,

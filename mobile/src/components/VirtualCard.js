@@ -19,7 +19,7 @@ const VirtualCard = ({ cardData, studentName, byuId }) => {
 
   return (
     <LinearGradient
-      colors={['#1e1b4b', '#312e81', '#4c1d95']}
+      colors={['#0b4f3a', '#0b4f3a']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.cardContainer}
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     marginVertical: 12,
     borderWidth: 1,
     borderColor: 'rgba(167, 139, 250, 0.3)',
-    shadowColor: '#8b5cf6',
+    shadowColor: '#10241c',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 16,

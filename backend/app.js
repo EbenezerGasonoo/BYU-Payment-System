@@ -60,7 +60,7 @@ function createApp() {
   });
 
   app.get('/', (req, res) => {
-    res.json({ message: 'ConnectPay API', version: '2.1.0', health: 'GET /api/health' });
+    res.json({ message: 'Knektpay API', version: '2.1.0', health: 'GET /api/health' });
   });
 
   // Credential and code-sending endpoints get a tighter limit than the rest of the API

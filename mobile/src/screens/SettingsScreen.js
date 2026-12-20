@@ -37,7 +37,7 @@ const SettingsScreen = ({ navigation }) => {
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out of ConnectPay?', [
+    Alert.alert('Sign Out', 'Are you sure you want to sign out of Knektpay?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign Out', style: 'destructive', onPress: logout },
     ]);
@@ -146,7 +146,7 @@ const SettingsScreen = ({ navigation }) => {
         <Text style={styles.signOutText}>Sign Out</Text>
       </TouchableOpacity>
 
-      <Text style={styles.versionText}>ConnectPay Mobile v1.0.0 • Ghana &amp; Nigeria</Text>
+      <Text style={styles.versionText}>Knektpay Mobile v1.0.0 • Ghana &amp; Nigeria</Text>
 
       <CountryPickerModal
         visible={countryModalVisible}

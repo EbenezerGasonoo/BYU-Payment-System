@@ -10,7 +10,7 @@ const BREVO_API_KEY = process.env.BREVO_API_KEY;
 
 // Sender address must be a verified sender in Brevo
 const SENDER_EMAIL = process.env.EMAIL_FROM || process.env.EMAIL_USER;
-const SENDER_NAME = process.env.EMAIL_FROM_NAME || 'ConnectPay';
+const SENDER_NAME = process.env.EMAIL_FROM_NAME || 'Knektpay';
 
 const provider = BREVO_API_KEY
   ? 'brevo'
