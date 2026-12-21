@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Wordmark, BRAND } from './Logo';
-import { SUPPORT } from '../utils/siteInfo';
+import { COMPANY, SUPPORT } from '../utils/siteInfo';
 
 function SiteFooter() {
   return (
@@ -37,7 +37,9 @@ function SiteFooter() {
               <h4>Help</h4>
               <ul>
                 <li><Link to="/faq">FAQ</Link></li>
+                <li><Link to="/about">About Knektpay</Link></li>
                 <li><Link to="/contact">Contact support</Link></li>
+                <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
                 <li><a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               </ul>
             </div>
@@ -46,7 +48,7 @@ function SiteFooter() {
 
         <div className="cp-footer__legal">
           <p>
-            Knektpay is an independent payment service operated by Encryption Nonce Technology. It is not affiliated with,
+            Knektpay is an independent payment service operated by {COMPANY.name}, {COMPANY.registration}. It is not affiliated with,
             endorsed by or sponsored by BYU-Pathway Worldwide or Brigham Young University.
           </p>
           <p>

@@ -8,6 +8,7 @@ import AdminLogin from './pages/AdminLogin';
 import Home from './pages/Home';
 import FAQ from './pages/FAQ';
 import Contact from './pages/Contact';
+import About from './pages/About';
 import VerifyEmail from './pages/VerifyEmail';
 import Login from './pages/Login';
 import PhotoSide from './components/PhotoSide';
@@ -80,6 +81,7 @@ function AppContent() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/about" element={<About />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
 
           {/* ── ADMIN ROUTES ── */}

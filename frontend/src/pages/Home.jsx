@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../utils/AuthContext';
-import { SERVICE, SUPPORT } from '../utils/siteInfo';
+import { COMPANY, SERVICE, SUPPORT } from '../utils/siteInfo';
+import IndependenceNotice from '../components/IndependenceNotice';
 import PhoneDemo from '../components/PhoneDemo';
 import { formatMoney } from '../utils/countries';
 import '../styles/home.css';
@@ -276,6 +277,22 @@ function Home() {
           </ul>
           <p className="cp-muted">Requests are handled {SUPPORT.hours}.</p>
           </div>
+      </section>
+
+      <section id="about" className="cp-section cp-section--white" aria-labelledby="about-title">
+        <div className="cp-container hm-about__grid">
+          <div>
+            <h2 id="about-title" className="hm-h2">Who runs Knektpay</h2>
+            <p className="cp-flow__lead">A real company you can reach, separate from your school.</p>
+            <ul className="hm-about__facts">
+              <li><span><strong>Founder:</strong> {COMPANY.founder}</span></li>
+              <li><span><strong>Company:</strong> {COMPANY.name}, {COMPANY.registration}</span></li>
+              <li><span><strong>Email:</strong> <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></span></li>
+            </ul>
+            <Link to="/about" className="cp-btn cp-btn--secondary">More about us</Link>
+          </div>
+          <IndependenceNotice showLink={false} />
+        </div>
       </section>
 
       <section id="questions" className="hm-faq hm-bleed">

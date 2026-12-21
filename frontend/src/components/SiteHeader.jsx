@@ -28,6 +28,7 @@ function SiteHeader() {
         { to: '/#how-it-works', label: 'How it works' },
         { to: '/#fees', label: 'Fees' },
         { to: '/faq', label: 'FAQ' },
+        { to: '/about', label: 'About' },
         { to: '/contact', label: 'Contact' }
       ];
 

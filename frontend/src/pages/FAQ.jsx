@@ -108,7 +108,8 @@ const GROUPS = [
       {
         q: 'Is Knektpay part of BYU-Pathway?',
         a: [
-          'No. Knektpay is an independent payment service operated by Encryption Nonce Technology. It helps students in Ghana and Nigeria pay BYU-Pathway fees. It is not affiliated with or endorsed by BYU-Pathway Worldwide.'
+          'No. Knektpay is an independent payment service operated by Encryption Nonce Technology, a registered company in Ghana. It helps students in Ghana and Nigeria pay BYU-Pathway fees. It is not affiliated with, endorsed by or sponsored by BYU-Pathway Worldwide or Brigham Young University.',
+          'See the About page for who runs Knektpay and how to reach us.'
         ]
       }
     ]

@@ -1,0 +1,42 @@
+/* About page, home "Who runs Knektpay" section and the independence notice */
+.kp-indep {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; border-radius: 16px;
+  background: var(--cp-brand-tint); border: 1.5px solid #c6ddd0; color: var(--cp-ink);
+}
+.kp-indep__head { display: flex; align-items: center; gap: 10px; }
+.kp-indep__head h2 { margin: 0; font-family: var(--cp-display); font-size: 1.15rem; color: var(--cp-brand-ink); }
+.kp-indep__icon { flex-shrink: 0; color: var(--cp-brand); }
+.kp-indep p { margin: 0; line-height: 1.55; }
+.kp-indep__link { font-weight: 700; color: var(--cp-brand); align-self: flex-start; }
+.kp-indep--inline {
+  flex-direction: row; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: var(--cp-r);
+  font-size: 0.88rem; line-height: 1.45; color: var(--cp-ink-2);
+}
+.kp-indep--inline .kp-indep__icon { width: 18px; height: 18px; margin-top: 1px; }
+.kp-indep--inline a { font-weight: 700; color: var(--cp-brand); white-space: nowrap; }
+
+.kp-about__people { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.kp-about__people li {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px;
+  background: #fff; border: 1.5px solid var(--cp-line);
+}
+.kp-about__people li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.kp-about__avatar {
+  width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cp-brand); color: #fff; font-family: var(--cp-display); font-weight: 700; font-size: 1rem;
+}
+.kp-about__avatar--co { border-radius: 12px; background: var(--cp-accent); color: var(--cp-ink); font-size: 0.8rem; letter-spacing: 0.02em; }
+
+.kp-about__split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kp-about__split > div { padding: 18px; border-radius: 14px; background: #fff; border: 1.5px solid var(--cp-line); }
+.kp-about__list { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+.kp-about__list--no li::marker { color: var(--cp-err); }
+@media (max-width: 640px) { .kp-about__split { grid-template-columns: 1fr; } }
+
+/* Home page section */
+.hm-about__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+.hm-about__facts { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 10px; }
+.hm-about__facts li { display: flex; gap: 10px; line-height: 1.5; }
+.hm-about__facts strong { color: var(--cp-brand-ink); }
+.hm-about__facts a { font-weight: 700; color: var(--cp-brand); }
+@media (max-width: 860px) { .hm-about__grid { grid-template-columns: 1fr; gap: 20px; } }
