@@ -140,14 +140,15 @@ function Home() {
 
   return (
     <div className="home hm">
-      <section className="hm-hero hm-bleed" ref={heroRef}>
-          <div className="hm-hero__copy hm-bleed__text">
+      <section className="hm-hero" ref={heroRef}>
+        <div className="hm-hero__media">
+          <Media image="/images/story-hero.webp" video={HERO_VIDEO} alt="A student at a desk smiling at her phone, a laptop and an orange mug beside her" />
+        </div>
+        <div className="cp-container">
+          <div className="hm-hero__copy">
             <h1>School fees in dollars. <span className="hm-grad">Paid in cedis or naira.</span></h1>
             <p className="cp-flow__lead">
               Pay your BYU-Pathway fees with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
-            </p>
-            <p className="cp-muted">
-              {SERVICE.networks.join(', ')} in Ghana. {(() => { const m = SERVICE.nigeriaMethods.join(', '); return m.charAt(0).toUpperCase() + m.slice(1); })()} in Nigeria.
             </p>
             <div className="hm-hero__cta">
               {user ? (
@@ -162,15 +163,50 @@ function Home() {
                 </>
               )}
             </div>
-            <dl className="hm-stats">
-              <div><dt>Service fee</dt><dd>{SERVICE.feePercent}%</dd></div>
-              <div><dt>Card ready in</dt><dd>{SERVICE.processingTime}</dd></div>
-              <div><dt>Card works for</dt><dd>{SERVICE.cardValidity}</dd></div>
-            </dl>
           </div>
-          <div className="hm-bleed__media hm-bleed__media--hero">
-            <Media image="/images/home-paying.webp" video={HERO_VIDEO} alt="A woman at her kitchen table using her phone, with a notebook open" />
+        </div>
+      </section>
+
+      <div className="hm-band">
+        <div className="cp-container">
+          <dl className="hm-stats">
+            <div><dt>Service fee</dt><dd>{SERVICE.feePercent}%</dd></div>
+            <div><dt>Card ready in</dt><dd>{SERVICE.processingTime}</dd></div>
+            <div><dt>Card works for</dt><dd>{SERVICE.cardValidity}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <section className="hm-problem" aria-labelledby="problem-title">
+        <div className="hm-problem__media">
+          <img src="/images/story-problem.webp" width="1672" height="941" loading="lazy" alt="A student working late at his desk, worried, with a calculator and notebook" />
+        </div>
+        <div className="cp-container">
+          <div className="hm-problem__copy">
+            <h2 id="problem-title" className="hm-h2">The fee is due, and your card says no.</h2>
+            <p>Many Ghanaian and Nigerian debit cards are declined on the BYU-Pathway payment portal because of foreign-currency limits.</p>
+            <p>So an evening that should go to coursework goes to finding someone who can pay in dollars for you.</p>
           </div>
+        </div>
+      </section>
+
+      <section className="cp-section hm-solution" aria-labelledby="solution-title">
+        <div className="cp-container hm-solution__grid">
+          <div className="hm-split__text">
+            <h2 id="solution-title" className="hm-h2">Pay in cedis or naira. Your school gets dollars.</h2>
+            <p className="cp-flow__lead">Knektpay takes your local payment and gives you a one-time USD card for the exact amount you owe.</p>
+            <ul className="hm-list">
+              <li><CheckIcon /> {SERVICE.networks.join(', ')} in Ghana</li>
+              <li><CheckIcon /> Card, bank transfer or USSD in Nigeria</li>
+              <li><CheckIcon /> One {SERVICE.feePercent}% service fee, shown before you pay</li>
+              <li><CheckIcon /> Track your request and download a receipt</li>
+            </ul>
+          </div>
+          <div className="hm-pair">
+            <img src="/images/story-pay.webp" width="1122" height="1402" loading="lazy" alt="A student paying from her phone while an online lesson plays on her laptop" />
+            <img src="/images/story-paid.webp" width="1122" height="1402" loading="lazy" alt="A phone held in two hands showing a successful payment" />
+          </div>
+        </div>
       </section>
 
       <section id="how-it-works" className="cp-section cp-section--white">
@@ -212,9 +248,22 @@ function Home() {
         </div>
       </section>
 
+      <section className="cp-section hm-success" aria-labelledby="success-title">
+        <div className="cp-container hm-success__grid">
+          <div className="hm-split__text">
+            <h2 id="success-title" className="hm-h2">Keep your eyes on the finish line.</h2>
+            <p className="cp-flow__lead">The fee is one step of the journey. Get it paid and give your time back to the work that earns your certificate.</p>
+            <div>
+              <Link to={user ? '/request' : '/register'} className="cp-btn cp-btn--accent cp-btn--lg">{user ? 'Request a card' : 'Create an account'}</Link>
+            </div>
+          </div>
+          <img src="/images/story-success.webp" width="1672" height="941" loading="lazy" alt="A woman holding up a certificate while her family applauds behind her" />
+        </div>
+      </section>
+
       <section className="hm-ready hm-bleed">
           <div className="hm-bleed__media">
-            <Media image="/images/home-friends.webp" loading="lazy" alt="Two students laughing over a phone on a bench outside" />
+            <Media image="/images/story-group.webp" loading="lazy" alt="Six students talking around a table with their laptops and notebooks" />
           </div>
           <div className="hm-bleed__text">
           <h2 className="hm-h2">Request your card when you are ready to pay</h2>
@@ -243,8 +292,8 @@ function Home() {
             <a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>.
           </p>
           </div>
-          <div className="hm-bleed__media hm-bleed__media--study">
-            <Media image="/images/home-studying.webp" loading="lazy" alt="A man taking notes beside his laptop in the evening" />
+          <div className="hm-bleed__media hm-bleed__media--ready">
+            <Media image="/images/story-ready.webp" loading="lazy" alt="A student smiling at her phone at a table with her notebook and laptop" />
           </div>
       </section>
 

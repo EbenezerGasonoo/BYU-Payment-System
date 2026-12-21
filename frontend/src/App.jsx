@@ -60,8 +60,8 @@ function AppContent() {
       <main className="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/register" element={<PhotoSide image="/images/home-friends.webp"><StudentRegister /></PhotoSide>} />
-          <Route path="/login" element={<PhotoSide image="/images/home-paying.webp"><Login /></PhotoSide>} />
+          <Route path="/register" element={<PhotoSide image="/images/story-pay.webp"><StudentRegister /></PhotoSide>} />
+          <Route path="/login" element={<PhotoSide image="/images/story-ready.webp"><Login /></PhotoSide>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/faq" element={<FAQ />} />
