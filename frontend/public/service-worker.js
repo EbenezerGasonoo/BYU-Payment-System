@@ -4,8 +4,8 @@
 // SW as "updated" on every navigation. Combined with skipWaiting() +
 // clients.claim() below, that triggered a controllerchange -> page reload
 // cycle on every load.
-const CACHE_VERSION = 'byu-virtual-card-v4';
-const CACHE_NAME = 'byu-virtual-card-v4';
+const CACHE_VERSION = 'knektpay-v5';
+const CACHE_NAME = 'knektpay-v5';
 
 // Install event - cache resources
 self.addEventListener('install', (event) => {
