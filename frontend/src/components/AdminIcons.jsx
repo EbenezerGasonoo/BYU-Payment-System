@@ -95,3 +95,15 @@ export const IconPercent = (p) => (
 export const IconClock = (p) => (
   <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></Icon>
 );
+export const IconKey = (p) => (
+  <Icon {...p}><circle cx="8" cy="15" r="4.5" /><path d="m11.2 11.8 8.8-8.8" /><path d="m16.5 6.5 2.5 2.5" /><path d="m14 9 2 2" /></Icon>
+);
+export const IconEye = (p) => (
+  <Icon {...p}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></Icon>
+);
+export const IconEyeOff = (p) => (
+  <Icon {...p}><path d="M3 3l18 18" /><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8" /><path d="M6.6 6.7C4 8.4 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.4-.6 4.7-1.4" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></Icon>
+);
+export const IconShield = (p) => (
+  <Icon {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z" /><path d="m9 12 2.2 2.2L15.5 10" /></Icon>
+);

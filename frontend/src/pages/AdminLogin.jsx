@@ -1,20 +1,29 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAdminAuth } from '../utils/AdminAuthContext';
-import { Symbol } from '../components/Logo';
+import { Cowrie, Wordmark, BRAND } from '../components/Logo';
+import {
+  IconAlert, IconArrowRight, IconCard, IconChat, IconEye, IconEyeOff, IconGlobe, IconKey, IconRefresh, IconShield
+} from '../components/AdminIcons';
 import './AdminLogin.css';
 
+const POINTS = [
+  { icon: IconCard, text: 'Confirm payments and assign cards' },
+  { icon: IconGlobe, text: "Watch each country's card float" },
+  { icon: IconChat, text: 'Answer students on live chat' }
+];
+
 export default function AdminLogin() {
-  const [key, setKey]         = useState('');
-  const [show, setShow]       = useState(false);
-  const [error, setError]     = useState('');
+  const [key, setKey] = useState('');
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { adminLogin }        = useAdminAuth();
-  const navigate              = useNavigate();
+  const { adminLogin } = useAdminAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!key.trim()) { setError('Please enter the admin key.'); return; }
+    if (!key.trim()) { setError('Enter the admin key.'); return; }
     setLoading(true);
     setError('');
     const result = await adminLogin(key.trim());
@@ -22,88 +31,66 @@ export default function AdminLogin() {
     if (result.success) {
       navigate('/admin', { replace: true });
     } else {
-      setError(result.message || 'Invalid admin key. Please try again.');
+      setError(result.message || 'That key did not work. Check it and try again.');
     }
   };
 
   return (
-    <div className="admin-login-wrapper">
-      {/* Animated mesh background */}
-      <div className="admin-login-bg" aria-hidden="true">
-        <div className="al-bg-orb al-orb-1"></div>
-        <div className="al-bg-orb al-orb-2"></div>
-        <div className="al-bg-orb al-orb-3"></div>
-      </div>
-
-      <div className="admin-login-card">
-        {/* Brand */}
-        <div className="al-brand">
-          <Symbol size={56} />
-          <h1 className="al-title">Knektpay Admin</h1>
-          <p className="al-subtitle">Secure administrator access portal</p>
+    <div className="al-page">
+      <aside className="al-panel">
+        <Cowrie className="al-panel__shell" shell={BRAND.mango} slit="#08382a" />
+        <Link to="/" className="al-panel__logo" aria-label="Knektpay home"><Wordmark variant="light" ground="#08382a" /></Link>
+        <div className="al-panel__copy">
+          <span className="al-eyebrow">Admin</span>
+          <h2>Run Knektpay from one place.</h2>
+          <ul className="al-points">
+            {POINTS.map(({ icon: PointIcon, text }) => (
+              <li key={text}><span className="al-points__icon"><PointIcon size={18} /></span>{text}</li>
+            ))}
+          </ul>
         </div>
+        <p className="al-panel__foot">Knektpay is independent of BYU-Pathway Worldwide and Brigham Young University.</p>
+      </aside>
 
-        {/* Shield Icon */}
-        <div className="al-shield-badge">
-          <span className="al-shield-icon">🛡️</span>
-          <span className="al-shield-text">Restricted Access</span>
-        </div>
+      <main className="al-main">
+        <form className="al-form" onSubmit={handleSubmit} noValidate>
+          <span className="al-badge"><IconShield size={15} /> Restricted access</span>
+          <h1>Sign in</h1>
+          <p className="al-lead">Enter the admin key to open the dashboard.</p>
 
-        {/* Form */}
-        <form className="al-form" onSubmit={handleSubmit}>
           {error && (
-            <div className="al-error-msg" role="alert">
-              <span>⚠️</span> {error}
-            </div>
+            <div className="al-error" role="alert"><IconAlert size={18} /><span>{error}</span></div>
           )}
 
-          <div className="al-field">
-            <label className="al-label" htmlFor="adminKey">
-              Admin Key
-            </label>
-            <div className="al-input-wrapper">
-              <span className="al-input-icon">🔑</span>
-              <input
-                id="adminKey"
-                type={show ? 'text' : 'password'}
-                className="al-input"
-                placeholder="Enter your admin key…"
-                value={key}
-                onChange={(e) => { setKey(e.target.value); setError(''); }}
-                autoComplete="current-password"
-                autoFocus
-              />
-              <button
-                type="button"
-                className="al-toggle-show"
-                onClick={() => setShow(s => !s)}
-                aria-label={show ? 'Hide key' : 'Show key'}
-              >
-                {show ? '🙈' : '👁️'}
-              </button>
-            </div>
+          <label className="al-label" htmlFor="adminKey">Admin key</label>
+          <div className={`al-input ${error ? 'al-input--error' : ''}`}>
+            <IconKey size={18} />
+            <input
+              id="adminKey"
+              type={show ? 'text' : 'password'}
+              placeholder="Paste or type your key"
+              value={key}
+              onChange={(e) => { setKey(e.target.value); setError(''); }}
+              autoComplete="current-password"
+              spellCheck={false}
+              autoFocus
+              aria-invalid={error ? 'true' : 'false'}
+            />
+            <button type="button" className="al-input__toggle" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide key' : 'Show key'}>
+              {show ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+            </button>
           </div>
 
-          <button
-            id="admin-login-submit"
-            type="submit"
-            className="al-submit-btn"
-            disabled={loading}
-          >
-            {loading ? (
-              <span className="al-spinner">⏳ Verifying…</span>
-            ) : (
-              <span>Access Admin Dashboard →</span>
-            )}
+          <button id="admin-login-submit" type="submit" className="al-submit" disabled={loading}>
+            {loading
+              ? <><IconRefresh size={17} className="al-spin" /> Checking…</>
+              : <>Open dashboard <IconArrowRight size={17} /></>}
           </button>
-        </form>
 
-        {/* Footer note */}
-        <p className="al-footer-note">
-          This portal is for authorised Knektpay administrators only.
-          All actions are logged.
-        </p>
-      </div>
+          <p className="al-note">For Knektpay staff only. Keep the key in a password manager and never share it in chat.</p>
+          <Link to="/" className="al-back">Back to the student site</Link>
+        </form>
+      </main>
     </div>
   );
 }
