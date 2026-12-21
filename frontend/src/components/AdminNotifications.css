@@ -1,0 +1,72 @@
+/* "Phone alerts" panel */
+.an-backdrop {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(8, 56, 42, 0.45);
+}
+.an-panel {
+  width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow-y: auto;
+  border-radius: 18px; background: #ffffff; color: #10241c; box-shadow: 0 24px 60px rgba(16, 36, 28, 0.3);
+}
+.an-panel .ad-icon { display: block; flex-shrink: 0; }
+.an-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; border-bottom: 1px solid #edf2ef; }
+.an-head__icon {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: #fff4e0; color: #9a5b00;
+}
+.an-head > div { flex: 1; min-width: 0; }
+.an-head h2 { margin: 0; font-family: var(--cp-display, 'Bricolage Grotesque', sans-serif); font-size: 1.2rem; letter-spacing: -0.01em; }
+.an-head p { margin: 2px 0 0; color: #4f6259; font-size: 0.86rem; }
+.an-close {
+  width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4f6259; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.an-close:hover { background: #f1f6f3; }
+
+.an-section { padding: 16px 18px; }
+.an-section + .an-section { border-top: 1px solid #edf2ef; }
+.an-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 0.92rem; font-weight: 800; color: #0b4f3a; }
+.an-section p { margin: 0 0 12px; font-size: 0.88rem; line-height: 1.5; }
+.an-steps { margin: 0; padding-left: 20px; font-size: 0.88rem; line-height: 1.6; }
+.an-muted { color: #4f6259; }
+.an-small { font-size: 0.78rem !important; margin: 12px 0 0 !important; }
+.an-good { display: inline-flex; align-items: center; gap: 6px; color: #1d7a4c; font-weight: 700; font-size: 0.86rem; margin: 0; }
+p.an-good { display: flex; margin-top: 10px; }
+.an-warn {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px;
+  background: #fff4e0; color: #7a4800; font-size: 0.85rem; line-height: 1.45; margin: 10px 0 0;
+}
+.an-warn .ad-icon { margin-top: 2px; color: #f08c14; }
+
+.an-topics { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.an-switch {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1px solid #dfe8e3; border-radius: 12px; cursor: pointer;
+}
+.an-switch > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.an-switch strong { font-size: 0.9rem; }
+.an-switch small { color: #4f6259; font-size: 0.78rem; }
+.an-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.an-switch__track {
+  position: relative; width: 42px; height: 24px; flex-shrink: 0; border-radius: 999px; background: #c9d6cf; transition: background 0.15s;
+}
+.an-switch__track::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 36, 28, 0.25); transition: transform 0.15s;
+}
+.an-switch input:checked + .an-switch__track { background: #0b4f3a; }
+.an-switch input:checked + .an-switch__track::after { transform: translateX(18px); }
+.an-switch input:focus-visible + .an-switch__track { outline: 2px solid #0b4f3a; outline-offset: 2px; }
+
+.an-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.an-actions .an-good { margin-right: auto; }
+.an-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid #c6ddd0; background: #ffffff; color: #0b4f3a;
+  font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+}
+.an-btn:hover:not(:disabled) { background: #e4f0e9; }
+.an-btn:disabled { opacity: 0.55; cursor: default; }
+.an-btn--primary { width: 100%; height: 46px; border-color: #0b4f3a; background: #0b4f3a; color: #ffffff; }
+.an-btn--primary:hover:not(:disabled) { background: #08382a; }
+.an-btn--quiet { border-color: transparent; color: #b42318; }
+.an-btn--quiet:hover:not(:disabled) { background: #fdecea; }

@@ -308,6 +308,16 @@ export const adminAPI = {
   }
 };
 
+// Push notifications to admin phones and browsers
+export const adminPushAPI = {
+  config: async (adminKey) => (await axios.get(`${API_BASE_URL}/admin/push/config`, { headers: { 'x-admin-key': adminKey } })).data,
+  status: async (adminKey, endpoint) => (await axios.post(`${API_BASE_URL}/admin/push/status`, { endpoint }, { headers: { 'x-admin-key': adminKey } })).data,
+  subscribe: async (adminKey, subscription, label, topics) => (await axios.post(`${API_BASE_URL}/admin/push/subscribe`, { subscription, label, topics }, { headers: { 'x-admin-key': adminKey } })).data,
+  topics: async (adminKey, endpoint, topics) => (await axios.post(`${API_BASE_URL}/admin/push/topics`, { endpoint, topics }, { headers: { 'x-admin-key': adminKey } })).data,
+  unsubscribe: async (adminKey, endpoint) => (await axios.post(`${API_BASE_URL}/admin/push/unsubscribe`, { endpoint }, { headers: { 'x-admin-key': adminKey } })).data,
+  test: async (adminKey, endpoint) => (await axios.post(`${API_BASE_URL}/admin/push/test`, { endpoint }, { headers: { 'x-admin-key': adminKey } })).data
+};
+
 // Admin sign-in with an emailed code
 export const adminAuthAPI = {
   options: async () => (await axios.get(`${API_BASE_URL}/admin-auth/options`)).data,

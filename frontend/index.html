@@ -18,6 +18,13 @@
     
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json" />
+    <script>
+      // The admin installs as its own app: point at its manifest before the browser reads it
+      if (location.pathname.indexOf('/admin') === 0) {
+        document.querySelector('link[rel="manifest"]').setAttribute('href', '/admin.webmanifest');
+        document.querySelector('meta[name="apple-mobile-web-app-title"]') && document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', 'KP Admin');
+      }
+    </script>
     
     <!-- Apple Touch Icons -->
     <link rel="apple-touch-icon" href="/icons/icon-152x152.png" />

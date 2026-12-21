@@ -125,3 +125,9 @@ export const IconSend = (p) => (
 export const IconChevronDown = (p) => (
   <Icon {...p}><path d="m6 9 6 6 6-6" /></Icon>
 );
+export const IconBell = (p) => (
+  <Icon {...p}><path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 1.8 6H4.2S6 14 6 9.5z" /><path d="M10 19a2 2 0 0 0 4 0" /></Icon>
+);
+export const IconPhone = (p) => (
+  <Icon {...p}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M11 18.5h2" /></Icon>
+);

@@ -4,8 +4,8 @@
 // SW as "updated" on every navigation. Combined with skipWaiting() +
 // clients.claim() below, that triggered a controllerchange -> page reload
 // cycle on every load.
-const CACHE_VERSION = 'knektpay-v5';
-const CACHE_NAME = 'knektpay-v5';
+const CACHE_VERSION = 'knektpay-v6';
+const CACHE_NAME = 'knektpay-v6';
 
 // Install event - cache resources
 self.addEventListener('install', (event) => {
@@ -140,29 +140,44 @@ async function syncRequests() {
   console.log('Syncing requests...');
 }
 
-// Push notification support
+// Push notifications (admin app): new chat messages and payments
 self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || 'BYU Payment System';
-  const options = {
-    body: data.body || 'You have a new notification',
-    icon: '/icons/icon-192x192.png',
-    badge: '/icons/icon-72x72.png',
-    vibrate: [200, 100, 200],
-    data: data.url || '/'
-  };
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
+  const url = data.url || '/admin';
 
-  event.waitUntil(
-    self.registration.showNotification(title, options)
-  );
+  event.waitUntil((async () => {
+    // Skip the alert when the admin is already looking at the admin on this device
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const watching = windows.some((c) => c.focused && c.visibilityState === 'visible' && new URL(c.url).pathname.startsWith('/admin'));
+    if (watching && data.tag !== 'test') return;
+
+    await self.registration.showNotification(data.title || 'Knektpay admin', {
+      body: data.body || '',
+      icon: '/icons/icon-192x192.png',
+      badge: '/icons/icon-96x96.png',
+      tag: data.tag || undefined,
+      renotify: Boolean(data.tag),
+      vibrate: [120, 60, 120],
+      data: { url }
+    });
+  })());
 });
 
-// Notification click handler
+// Tapping a notification opens the admin at the right place, reusing an open admin window
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(
-    clients.openWindow(event.notification.data)
-  );
+  const target = new URL((event.notification.data && event.notification.data.url) || '/admin', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const admin = windows.find((c) => new URL(c.url).pathname.startsWith('/admin'));
+    if (admin) {
+      await admin.focus();
+      if ('navigate' in admin) return admin.navigate(target);
+      return undefined;
+    }
+    return self.clients.openWindow(target);
+  })());
 });
 
 // Handle skip waiting message

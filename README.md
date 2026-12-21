@@ -105,7 +105,8 @@ All guides are in the `docs/` folder:
 **URL:** https://byupay.vercel.app/admin  
 **Admin Key:** set via the `ADMIN_KEY` environment variable on Railway (never commit it)  
 *Change this in production!*  
-**Email code sign-in:** list admin emails in `ADMIN_EMAILS` on Railway (comma-separated). Those people can ask for a 6-digit code by email instead of typing the key; a session lasts 12 hours. Taking an email off the list signs that person out.
+**Email code sign-in:** list admin emails in `ADMIN_EMAILS` on Railway (comma-separated). Those people can ask for a 6-digit code by email instead of typing the key; a session lasts 12 hours. Taking an email off the list signs that person out.  
+**Admin phone app:** open the admin on your phone and use **Phone alerts** in the sidebar to install it as "KP Admin" and turn on notifications for new chat messages and payments. The server needs `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` on Railway; create them with `npx web-push generate-vapid-keys`. On iPhone (iOS 16.4 or later), notifications only work in the installed app.
 
 ---
 
