@@ -7,6 +7,8 @@ const { notifyStudentCardAssigned, sendWelcomeEmail } = require('../utils/emailS
 const { CARD_SIMULATION_ENABLED } = require('../utils/cardProviderService');
 const cardIssuers = require('../utils/cardIssuers');
 const cardFloatService = require('../utils/cardFloatService');
+const { notifyCardReady } = require('../utils/notifications');
+const { hasRefund, refundBlocker, markRefundDue, markRefunded } = require('../utils/refunds');
 const { closeExpiredCard } = require('../utils/cronJobs');
 const { STUDENT_COUNTRIES, CARD_FEE_PERCENT } = require('../utils/paymentGatewayService');
 
@@ -168,6 +170,9 @@ router.post('/assign', async (req, res) => {
       });
     }
     if (refuseUnpaid(cardRequest, res)) return;
+    if (hasRefund(cardRequest)) {
+      return res.status(409).json({ success: false, message: 'This request is being refunded, so it cannot get a card' });
+    }
 
     // Update card request with manual card details
     cardRequest.virtualCardNumber = cardDigits;
@@ -185,6 +190,7 @@ router.post('/assign', async (req, res) => {
     await cardFloatService.safeDebitForCard(cardRequest);
 
     // Notify student
+    notifyCardReady(cardRequest.student, cardRequest);
     await notifyStudentCardAssigned(cardRequest.student, cardRequest);
 
     res.json({
@@ -348,11 +354,20 @@ router.post('/action', async (req, res) => {
       });
     }
 
+    if (hasRefund(cardRequest)) {
+      return res.status(409).json({ success: false, message: 'This request is being refunded and can no longer be changed' });
+    }
+
     // Expiring a card by hand closes it the same way the 5-hour expiry job does
     if (action === 'expired' && cardRequest.virtualCardNumber && cardRequest.status !== 'expired') {
       await closeExpiredCard(cardRequest);
     }
+    // Declining a request that was already paid for means the money has to go back
+    const owesRefund = action === 'declined' && cardRequest.paymentStatus === 'paid' && !cardRequest.virtualCardNumber;
     cardRequest.status = action;
+    if (owesRefund) {
+      markRefundDue(cardRequest, 'Request declined before a card was issued');
+    }
     if (action === 'paid') {
       cardRequest.paidAt = new Date();
       cardRequest.paymentStatus = 'paid'; // Update payment status too
@@ -497,6 +512,49 @@ router.post('/requests/:id/confirm-payment', async (req, res) => {
   } catch (error) {
     console.error('Error confirming payment:', error);
     res.status(500).json({ success: false, message: 'Server error', error: error.message });
+  }
+});
+
+// Record that a paid request must be refunded (the money itself is sent from the gateway dashboard)
+router.post('/requests/:id/refund-due', async (req, res) => {
+  try {
+    const reason = String(req.body.reason || '').trim();
+    if (!reason || reason.length > 500) {
+      return res.status(400).json({ success: false, message: 'Give a reason of up to 500 characters' });
+    }
+    const cardRequest = await CardRequest.findByPk(req.params.id);
+    if (!cardRequest) return res.status(404).json({ success: false, message: 'Card request not found' });
+    const blocker = refundBlocker(cardRequest);
+    if (blocker) return res.status(409).json({ success: false, message: blocker });
+
+    markRefundDue(cardRequest, reason);
+    await cardRequest.save();
+    res.json({ success: true, message: 'Refund recorded as due', data: cardRequest });
+  } catch (error) {
+    console.error('Error recording refund:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// Record that the refund was sent, with the gateway or MoMo transaction ID
+router.post('/requests/:id/refunded', async (req, res) => {
+  try {
+    const reference = String(req.body.reference || '').trim();
+    if (!reference || reference.length > 128) {
+      return res.status(400).json({ success: false, message: 'Enter the refund transaction ID (up to 128 characters)' });
+    }
+    const cardRequest = await CardRequest.findByPk(req.params.id);
+    if (!cardRequest) return res.status(404).json({ success: false, message: 'Card request not found' });
+    if (cardRequest.refundStatus !== 'due') {
+      return res.status(409).json({ success: false, message: 'No refund is waiting to be sent for this request' });
+    }
+
+    markRefunded(cardRequest, reference);
+    await cardRequest.save();
+    res.json({ success: true, message: 'Refund marked as sent', data: cardRequest });
+  } catch (error) {
+    console.error('Error marking refund sent:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
   }
 });
 

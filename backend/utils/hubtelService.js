@@ -18,7 +18,7 @@ const HUBTEL_RETURN_URL = process.env.HUBTEL_RETURN_URL || `${process.env.FRONTE
  * @param {string} customerPhone - Customer phone number
  * @returns {Promise<Object>} Payment initiation result with checkout URL
  */
-const initiatePayment = async (amount, paymentReference, description, customerName = 'Student', customerEmail = '', customerPhone = '') => {
+const initiatePayment = async (amount, paymentReference, description, customerName = 'Student', customerEmail = '', customerPhone = '', returnUrl = '') => {
   try {
     console.log('🚀 Initiating Hubtel Online Checkout:', {
       amount,
@@ -44,7 +44,8 @@ const initiatePayment = async (amount, paymentReference, description, customerNa
       totalAmount: amount,
       description: description || 'Knektpay card payment',
       callbackUrl: HUBTEL_CALLBACK_URL,
-      returnUrl: HUBTEL_RETURN_URL,
+      // The caller's per-request page wins, so the student lands on their own tracking screen
+      returnUrl: returnUrl || HUBTEL_RETURN_URL,
       merchantBusinessLogoUrl: '',
       merchantAccountNumber: '',
       cancelUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/request?payment=cancelled`,

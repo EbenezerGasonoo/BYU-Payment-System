@@ -210,6 +210,20 @@ export const adminAPI = {
   },
 
   // Record that a manual Mobile Money payment was received, so a card can be assigned
+  markRefundDue: async (adminKey, requestId, reason) => {
+    const response = await axios.post(`${API_BASE_URL}/admin/requests/${requestId}/refund-due`, { reason }, {
+      headers: { 'x-admin-key': adminKey }
+    });
+    return response.data;
+  },
+
+  markRefunded: async (adminKey, requestId, reference) => {
+    const response = await axios.post(`${API_BASE_URL}/admin/requests/${requestId}/refunded`, { reference }, {
+      headers: { 'x-admin-key': adminKey }
+    });
+    return response.data;
+  },
+
   confirmPayment: async (adminKey, requestId, data) => {
     const response = await axios.post(`${API_BASE_URL}/admin/requests/${requestId}/confirm-payment`, data, {
       headers: { 'x-admin-key': adminKey }

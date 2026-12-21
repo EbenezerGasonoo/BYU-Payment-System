@@ -11,6 +11,8 @@ const BYU_PAYMENT_URL = 'https://my.byupathway.edu';
 
 // Turns the backend's status + paymentStatus pair into what the student needs to know
 function describeRequest(req) {
+  if (req.refundStatus === 'refunded') return { key: 'refunded', label: 'Refunded', tone: 'neutral' };
+  if (req.refundStatus === 'due') return { key: 'refund', label: 'Refund on the way', tone: 'info' };
   if (req.status === 'assigned') return { key: 'ready', label: 'Card ready', tone: 'ok' };
   if (req.status === 'paid') return { key: 'done', label: 'Completed', tone: 'neutral' };
   if (req.status === 'expired') return { key: 'expired', label: 'Expired', tone: 'neutral' };

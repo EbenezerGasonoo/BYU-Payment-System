@@ -14,7 +14,7 @@ const axios = require('axios');
 const cardIssuers = require('../utils/cardIssuers');
 const { issueVirtualCard } = require('../utils/cardProviderService');
 const { closeExpiredCard } = require('../utils/cronJobs');
-const SqlFloatEntry = require('../models/FloatEntry');
+const { FloatEntry } = require('../models');
 const cardFloatService = require('../utils/cardFloatService');
 
 // A fake API issuer, standing in for any new provider adapter
@@ -37,9 +37,9 @@ cardIssuers.registerIssuer({
 
 // In-memory float ledger in place of the database
 const ledger = [];
-SqlFloatEntry.create = async (data) => { const row = { id: ledger.length + 1, ...data }; ledger.push(row); return row; };
-SqlFloatEntry.findOne = async ({ where }) => ledger.find((r) => Object.entries(where).every(([k, v]) => r[k] === v)) || null;
-SqlFloatEntry.findAll = async () => [...ledger];
+FloatEntry.create = async (data) => { const row = { id: ledger.length + 1, ...data }; ledger.push(row); return row; };
+FloatEntry.findOne = async ({ where }) => ledger.find((r) => Object.entries(where).every(([k, v]) => r[k] === v)) || null;
+FloatEntry.findAll = async () => [...ledger];
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);

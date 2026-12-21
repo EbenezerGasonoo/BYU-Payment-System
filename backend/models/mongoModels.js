@@ -76,6 +76,12 @@ const cardRequestSchema = new mongoose.Schema({
   easeRating:         { type: Number, min: 1, max: 5, default: null },
   easeComment:        { type: String, default: null },
   ratedAt:            { type: Date, default: null },
+  // Refunds are sent by staff; these record that one is owed and that it was paid
+  refundStatus:       { type: String, enum: ['none', 'due', 'refunded'], default: 'none' },
+  refundReason:       { type: String, default: null },
+  refundDueAt:        { type: Date, default: null },
+  refundReference:    { type: String, default: null },
+  refundedAt:         { type: Date, default: null },
 }, { timestamps: true, collection: 'cardrequests' });
 
 // Attach a virtual 'student' populate hook so existing code that does

@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { studentAPI } from '../api/api';
 import { useAuth } from '../utils/AuthContext';
 import { formatRequestPaid } from '../utils/countries';
+import ReceiptButton from '../components/ReceiptButton';
 
 const POLL_MS = 15000;
 const formatUsd = (v) => `$${(Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // Where the request is, in the student's terms
 function stageOf(req) {
+  if (req.refundStatus === 'due' || req.refundStatus === 'refunded') return 'refund';
   if (req.status === 'declined' || req.paymentStatus === 'failed') return 'cancelled';
   if (req.status === 'expired') return 'expired';
   if (req.status === 'assigned' || req.status === 'paid') return 'card';
@@ -160,7 +162,13 @@ export default function TrackRequest() {
 
   const load = useCallback(async () => {
     try {
-      const res = await studentAPI.getRequest(requestToken);
+      let res = await studentAPI.getRequest(requestToken);
+      // Coming straight back from Hubtel, the callback may not have arrived: ask the server to check
+      const r = res.data;
+      if (r.paymentStatus === 'pending' && r.status === 'pending' && r.hubtelCheckoutId && r.paymentReference) {
+        const check = await studentAPI.checkPaymentStatus(r.paymentReference).catch(() => null);
+        if (check?.status === 'paid') res = await studentAPI.getRequest(requestToken);
+      }
       setReq(res.data);
       setError('');
     } catch (err) {
@@ -199,12 +207,18 @@ export default function TrackRequest() {
         <h1>Thank you.{req.ratedAt || view === 'done' ? ' Your rating is saved.' : ''}</h1>
         <p className="cp-flow__lead">Check your BYU-Pathway account to confirm that your balance has been updated.</p>
         <div className="cp-flow__spacer" />
+        <ReceiptButton request={req} />
         <Link to="/request" className="cp-btn cp-btn--secondary cp-btn--lg cp-btn--block">Make another payment</Link>
         {back}
       </>
     );
   } else if (stage === 'card') {
-    body = <CardScreen req={req} name={user?.name || ''} onPaid={() => setView('rate')} />;
+    body = (
+      <>
+        <CardScreen req={req} name={user?.name || ''} onPaid={() => setView('rate')} />
+        <ReceiptButton request={req} />
+      </>
+    );
   } else if (stage === 'preparing') {
     body = (
       <>
@@ -213,6 +227,24 @@ export default function TrackRequest() {
         <Steps stage={stage} paid={formatRequestPaid(req)} />
         <p className="cp-small cp-muted">Request reference: <span className="cp-num">{req.requestToken}</span></p>
         <div className="cp-flow__spacer" />
+        <ReceiptButton request={req} />
+        {back}
+      </>
+    );
+  } else if (stage === 'refund') {
+    const sent = req.refundStatus === 'refunded';
+    body = (
+      <>
+        <h1>{sent ? 'Your refund has been sent' : 'Your refund is on the way'}</h1>
+        <p className="cp-flow__lead">
+          {sent
+            ? `We sent ${formatRequestPaid(req)} back to you. It can take a few days to show, depending on your provider.`
+            : `We owe you ${formatRequestPaid(req)} and have not sent it yet. This page changes when we do.`}
+        </p>
+        <p className="cp-small cp-muted">Request reference: <span className="cp-num">{req.requestToken}</span></p>
+        {sent && req.refundReference && <p className="cp-small cp-muted">Refund transaction ID: <span className="cp-num">{req.refundReference}</span></p>}
+        <div className="cp-flow__spacer" />
+        <ReceiptButton request={req} />
         {back}
       </>
     );
@@ -232,11 +264,12 @@ export default function TrackRequest() {
         <h1>{stage === 'expired' ? 'This card has expired' : 'This request was cancelled'}</h1>
         <p className="cp-flow__lead">
           {stage === 'expired'
-            ? 'Message support with your request reference if you still need to pay your school.'
+            ? 'If you did not use it to pay your school, contact support with your request reference and ask for a refund.'
             : 'No card was issued. If you paid, contact support with your reference.'}
         </p>
         <p className="cp-small cp-muted">Request reference: <span className="cp-num">{req.requestToken}</span></p>
         <div className="cp-flow__spacer" />
+        <ReceiptButton request={req} />
         {back}
       </>
     );
