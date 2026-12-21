@@ -263,7 +263,7 @@ function Home() {
 
       <section className="hm-ready hm-bleed">
           <div className="hm-bleed__media">
-            <Media image="/images/story-group.webp" loading="lazy" alt="Six students talking around a table with their laptops and notebooks" />
+            <Media image="/images/story-group-green.webp" loading="lazy" alt="Six students talking around a table with laptops, notebooks and an orange mug, a green wall behind them" />
           </div>
           <div className="hm-bleed__text">
           <h2 className="hm-h2">Request your card when you are ready to pay</h2>
