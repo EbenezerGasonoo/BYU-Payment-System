@@ -107,3 +107,9 @@ export const IconEyeOff = (p) => (
 export const IconShield = (p) => (
   <Icon {...p}><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3z" /><path d="m9 12 2.2 2.2L15.5 10" /></Icon>
 );
+export const IconMail = (p) => (
+  <Icon {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></Icon>
+);
+export const IconArrowLeft = (p) => (
+  <Icon {...p}><path d="M19 12H5" /><path d="m11 6-6 6 6 6" /></Icon>
+);
