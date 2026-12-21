@@ -169,6 +169,14 @@ function Home() {
         </div>
       </section>
 
+      <div className="hm-photos">
+        <div className="cp-container hm-photos__grid">
+          <img src="/images/home-paying.webp" width="864" height="1152" loading="lazy" alt="A woman at her kitchen table using her phone, with a notebook open" />
+          <img className="hm-photos__study" src="/images/home-studying.webp" width="864" height="1152" loading="lazy" alt="A man taking notes beside his laptop in the evening" />
+          <img className="hm-photos__wide" src="/images/home-friends.webp" width="1152" height="864" loading="lazy" alt="Two students laughing over a phone on a bench outside" />
+        </div>
+      </div>
+
       <section id="how-it-works" className="cp-section cp-section--white">
         <div className="cp-container hm-how">
           <div>

@@ -155,3 +155,16 @@
   .hm-steps li, .hm-facts > div, .hm-calc .cp-btn--primary, .hm-seg button { transition: none; }
 }
 .hm-facts > div:last-child { grid-column: 1 / -1; }
+
+/* Home photos: two portraits and one wide picture at a shared height */
+.hm-photos { background: var(--cp-paper); padding-bottom: 72px; }
+.hm-photos__grid { display: grid; grid-template-columns: 1fr 1fr 1.75fr; grid-template-rows: clamp(240px, 32vw, 400px); gap: 16px; }
+.hm-photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 30%; border-radius: 16px; display: block; }
+/* Zoomed from the bottom right to crop out a calendar with garbled lettering */
+.hm-photos .hm-photos__study { transform: scale(1.14); transform-origin: 100% 100%; clip-path: inset(12.28% 0 0 12.28% round 14px); }
+@media (max-width: 700px) {
+  .hm-photos { padding-bottom: 48px; }
+  .hm-photos__grid { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; }
+  .hm-photos img { height: auto; aspect-ratio: 3 / 4; }
+  .hm-photos .hm-photos__wide { grid-column: 1 / -1; grid-row: 1; aspect-ratio: 4 / 3; }
+}
