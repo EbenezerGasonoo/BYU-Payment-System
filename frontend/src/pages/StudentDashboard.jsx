@@ -340,8 +340,10 @@ function StudentDashboard() {
       await studentAPI.paymentFailed({ paymentReference: current.paymentReference, reason: 'Cancelled by student' });
       showToast('Request cancelled');
       await load({ quiet: true });
-    } catch {
-      showToast('Could not cancel. Contact support.');
+    } catch (err) {
+      // The server checks for a payment first; if it found one, the request stays and moves on
+      showToast(err.response?.data?.message || 'Could not cancel. Contact support.');
+      if (err.response?.data?.paid) await load({ quiet: true });
     } finally {
       setCancelling(false);
     }

@@ -167,7 +167,8 @@ const checkPaymentStatus = async (referenceId) => {
     console.error('❌ MTN MoMo status check error:', error.response?.data || error.message);
     return {
       success: false,
-      error: error.response?.data?.message || error.message
+      error: error.response?.data?.message || error.message,
+      httpStatus: error.response?.status || null
     };
   }
 };

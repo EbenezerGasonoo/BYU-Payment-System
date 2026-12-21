@@ -209,7 +209,8 @@ async function verifyPaystackPayment(reference) {
       status: response.data?.data?.status || 'failed'
     };
   } catch (error) {
-    return { success: false, error: error.message };
+    // httpStatus is missing when Paystack could not be reached at all
+    return { success: false, error: error.message, httpStatus: error.response?.status || null };
   }
 }
 

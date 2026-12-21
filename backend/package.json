@@ -9,7 +9,8 @@
     "test": "node test-server.js",
     "test:issuers": "node scripts/test-card-issuers.js",
     "test:payments": "node --test scripts/test-payment-flow.js",
-    "test:payment-gate": "node scripts/test-payment-gate.js"
+    "test:payment-gate": "node scripts/test-payment-gate.js",
+    "test:payment-settlement": "node scripts/test-payment-settlement.js"
   },
   "keywords": [
     "byu",
