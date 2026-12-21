@@ -72,7 +72,8 @@ function Contact() {
   };
 
   return (
-    <div className="cp-flow cp-flow--wide">
+    <div className="cp-flow cp-contact">
+      <div className="cp-contact__info">
       <div>
         <h1>Contact support</h1>
         <p className="cp-flow__lead" style={{ marginTop: 8 }}>
@@ -91,7 +92,17 @@ function Contact() {
         </a>
       </section>
 
-      <section aria-labelledby="msg-title" className="cp-flow__form">
+      <section aria-labelledby="other-title">
+        <h2 id="other-title" className="cp-h3" style={{ marginBottom: 10 }}>Other ways to reach us</h2>
+        <ul className="cp-hist">
+          <li><a className="cp-hist__row" href={SUPPORT.phoneUrl}><span><strong>Phone</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>During support hours</span></span><span className="cp-num">{SUPPORT.whatsappDisplay}</span></a></li>
+          <li><a className="cp-hist__row" href={`mailto:${SUPPORT.email}`}><span><strong>Email</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Receipts or longer questions</span></span><span>{SUPPORT.email}</span></a></li>
+        </ul>
+        <p className="cp-small cp-muted" style={{ marginTop: 12 }}>Many questions are answered in the <Link to="/faq">FAQ</Link>.</p>
+      </section>
+      </div>
+
+      <section aria-labelledby="msg-title" className="cp-flow__form cp-contact__form">
         <h2 id="msg-title" className="cp-h3">Or send a message</h2>
         {referenceId ? (
           <div className="cp-alert cp-alert--success" role="status">
@@ -105,15 +116,17 @@ function Contact() {
           <form className="cp-flow__form" onSubmit={handleSubmit}>
             {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
 
-            <div className="cp-field">
-              <label htmlFor="c-name">Full name</label>
-              <input id="c-name" name="name" value={formData.name} onChange={handleChange} required autoComplete="name" />
+            <div className="cp-contact__pair">
+              <div className="cp-field">
+                <label htmlFor="c-name">Full name</label>
+                <input id="c-name" name="name" value={formData.name} onChange={handleChange} required autoComplete="name" />
+              </div>
+              <div className="cp-field">
+                <label htmlFor="c-email">Email</label>
+                <input id="c-email" name="email" type="email" value={formData.email} onChange={handleChange} required autoComplete="email" />
+              </div>
             </div>
-            <div className="cp-field">
-              <label htmlFor="c-email">Email</label>
-              <input id="c-email" name="email" type="email" value={formData.email} onChange={handleChange} required autoComplete="email" />
-              <small>We reply to this address. Your Pathway email is best.</small>
-            </div>
+            <div className="cp-contact__pair">
             <div className="cp-field">
               <label htmlFor="c-byu">BYU Student ID <span className="cp-muted">(optional)</span></label>
               <input id="c-byu" name="byuId" value={formData.byuId} onChange={handleChange} inputMode="numeric" />
@@ -124,11 +137,12 @@ function Contact() {
                 {TOPICS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
               </select>
             </div>
+            </div>
             <div className="cp-field">
               <label htmlFor="c-message">Message</label>
-              <textarea id="c-message" name="message" rows={5} value={formData.message} onChange={handleChange} required maxLength={1500}
+              <textarea id="c-message" name="message" rows={4} value={formData.message} onChange={handleChange} required maxLength={1500}
                 placeholder="Include your request reference if you have one." />
-              <small>{formData.message.length} / 1500</small>
+              <small>We reply to your email; your Pathway email is best. {formData.message.length} / 1500</small>
             </div>
 
             <label className="cp-check-line">
@@ -141,15 +155,6 @@ function Contact() {
             </button>
           </form>
         )}
-      </section>
-
-      <section aria-labelledby="other-title">
-        <h2 id="other-title" className="cp-h3" style={{ marginBottom: 10 }}>Other ways to reach us</h2>
-        <ul className="cp-hist">
-          <li><a className="cp-hist__row" href={SUPPORT.phoneUrl}><span><strong>Phone</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>During support hours</span></span><span className="cp-num">{SUPPORT.whatsappDisplay}</span></a></li>
-          <li><a className="cp-hist__row" href={`mailto:${SUPPORT.email}`}><span><strong>Email</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Receipts or longer questions</span></span><span>{SUPPORT.email}</span></a></li>
-        </ul>
-        <p className="cp-small cp-muted" style={{ marginTop: 12 }}>Many questions are answered in the <Link to="/faq">FAQ</Link>.</p>
       </section>
     </div>
   );
