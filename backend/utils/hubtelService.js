@@ -159,7 +159,8 @@ const checkPaymentStatus = async (transactionId) => {
     console.error('❌ Hubtel status check error:', error.response?.data || error.message);
     return {
       success: false,
-      error: error.response?.data?.Message || error.response?.data?.message || error.message
+      error: error.response?.data?.Message || error.response?.data?.message || error.message,
+      httpStatus: error.response?.status || null
     };
   }
 };

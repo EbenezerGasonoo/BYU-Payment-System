@@ -16,6 +16,7 @@ const cardProviderService = require('../utils/cardProviderService');
 const cardIssuers = require('../utils/cardIssuers');
 const cardFloatService = require('../utils/cardFloatService');
 const { notifyCardReady } = require('../utils/notifications');
+const { notifyAdmins } = require('../utils/push');
 const { hasRefund } = require('../utils/refunds');
 const crypto = require('crypto');
 const {
@@ -573,12 +574,34 @@ router.post('/request-card', requireStudent, async (req, res) => {
   }
 });
 
-// Ask Hubtel directly whether a card request's checkout was paid.
+// Every checkout opened for a request, oldest first: the lists plus the latest single field
+// (requests made before the lists existed only have the single field)
+const allOf = (list, latest) => [...new Set([...(list || []), latest].filter(Boolean))];
+const paystackRefsOf = (cardRequest) => allOf(cardRequest.gatewayReferences, cardRequest.gatewayReference);
+const hubtelIdsOf = (cardRequest) => allOf(cardRequest.hubtelCheckoutIds, cardRequest.hubtelCheckoutId);
+
+// Ask Hubtel directly whether any of this request's checkouts was paid; returns that checkout's id or null.
 // Client-supplied or callback-supplied "paid" claims are not trusted on their own.
-const isConfirmedByHubtel = async (cardRequest) => {
-  if (!cardRequest.hubtelCheckoutId) return false;
-  const hubtelResult = await checkPaymentStatus(cardRequest.hubtelCheckoutId);
-  return hubtelResult.success && hubtelResult.data.status === 'paid';
+const findHubtelPayment = async (cardRequest) => {
+  for (const checkoutId of hubtelIdsOf(cardRequest)) {
+    const hubtelResult = await checkPaymentStatus(checkoutId);
+    if (hubtelResult.success && hubtelResult.data.status === 'paid') return checkoutId;
+  }
+  return null;
+};
+const isConfirmedByHubtel = async (cardRequest) => Boolean(await findHubtelPayment(cardRequest));
+
+// Record a confirmed payment. A request the student cancelled is brought back, because the money
+// arrived anyway and the student is owed a card (or a refund, which staff decide).
+const markPaid = (cardRequest) => {
+  const now = new Date();
+  cardRequest.paymentStatus = 'paid';
+  cardRequest.paymentVerifiedAt = now;
+  if (!cardRequest.paidAt) cardRequest.paidAt = now;
+  if (cardRequest.status === 'declined') {
+    cardRequest.status = 'pending';
+    console.warn(`⚠️ Payment arrived for cancelled request ${cardRequest.requestToken}; reopened it`);
+  }
 };
 
 // Verify payment and complete card request
@@ -612,8 +635,7 @@ router.post('/verify-payment', requireStudent, async (req, res) => {
         });
       }
 
-      cardRequest.paymentStatus = 'paid';
-      cardRequest.paymentVerifiedAt = new Date();
+      markPaid(cardRequest);
       if (hubtelReference) {
         cardRequest.hubtelReference = hubtelReference;
       }
@@ -667,14 +689,10 @@ router.get('/check-payment-status/:paymentReference', requireStudent, async (req
       });
     }
 
-    // If we have a Hubtel Checkout ID, check with Hubtel
-    if (cardRequest.hubtelCheckoutId) {
-      const hubtelResult = await checkPaymentStatus(cardRequest.hubtelCheckoutId);
-
-      if (hubtelResult.success && hubtelResult.data.status === 'paid') {
-        // Update status to paid
-        cardRequest.paymentStatus = 'paid';
-        cardRequest.paymentVerifiedAt = new Date();
+    // If any Hubtel checkout was opened, check each with Hubtel
+    if (hubtelIdsOf(cardRequest).length) {
+      if (await isConfirmedByHubtel(cardRequest)) {
+        markPaid(cardRequest);
         await cardRequest.save();
 
         // Notify admin
@@ -705,21 +723,114 @@ router.get('/check-payment-status/:paymentReference', requireStudent, async (req
   }
 });
 
-// Mark payment as failed
+/**
+ * Before a request is cancelled, ask every gateway it used whether it was paid after all.
+ * Returns 'paid' (and settles the request), 'unpaid', or 'unknown' when a gateway could not be reached.
+ */
+// A provider that could not be reached (no answer, or a 5xx) leaves the answer unknown.
+// A 4xx means it answered but has no such payment, which counts as unpaid.
+const unreachable = (result) => Boolean(result && result.success === false && result.error && (!result.httpStatus || result.httpStatus >= 500));
+
+async function settleIfPaidSomewhere(cardRequest) {
+  let unknown = false;
+
+  // Paystack: each checkout this request opened (settling also issues the card where a provider can)
+  for (const reference of paystackRefsOf(cardRequest)) {
+    try {
+      const result = await paymentGatewayService.verifyPaystackPayment(reference);
+      if (result.verified) {
+        const settled = await settlePaystackPayment(cardRequest, reference);
+        if (settled.ok || cardRequest.paymentStatus === 'paid') return 'paid';
+        unknown = true;
+      } else if (unreachable(result)) {
+        unknown = true;
+      }
+    } catch (err) {
+      console.error('Paystack check before cancel failed:', err.message);
+      unknown = true;
+    }
+  }
+
+  // Hubtel: each checkout
+  for (const checkoutId of hubtelIdsOf(cardRequest)) {
+    try {
+      const result = await checkPaymentStatus(checkoutId);
+      if (result.success && result.data.status === 'paid') {
+        markPaid(cardRequest);
+        await cardRequest.save();
+        await notifyAdminNewRequest(cardRequest.student, cardRequest);
+        return 'paid';
+      }
+      if (unreachable(result)) unknown = true;
+    } catch (err) {
+      console.error('Hubtel check before cancel failed:', err.message);
+      unknown = true;
+    }
+  }
+
+  // MTN MoMo prompt
+  if (cardRequest.mtnReferenceId) {
+    try {
+      const result = await mtnMomoService.checkPaymentStatus(cardRequest.mtnReferenceId);
+      if (result.success && result.data.status === 'SUCCESSFUL') {
+        markPaid(cardRequest);
+        cardRequest.mtnTransactionId = result.data.financialTransactionId;
+        await cardRequest.save();
+        await notifyAdminNewRequest(cardRequest.student, cardRequest);
+        return 'paid';
+      }
+      if (unreachable(result)) unknown = true;
+    } catch (err) {
+      console.error('MTN check before cancel failed:', err.message);
+      unknown = true;
+    }
+  }
+
+  return unknown ? 'unknown' : 'unpaid';
+}
+
+// Cancel a request (the student says they did not pay, or a checkout failed)
 router.post('/payment-failed', requireStudent, async (req, res) => {
   try {
-    const { paymentReference, reason } = req.body;
+    const { paymentReference } = req.body;
 
-    const cardRequest = await CardRequest.findOne({ where: { paymentReference } });
-    if (cardRequest && canAccessStudent(req, cardRequest.studentId) && cardRequest.paymentStatus !== 'paid') {
-      cardRequest.paymentStatus = 'failed';
-      cardRequest.status = 'declined';
-      await cardRequest.save();
+    const cardRequest = await CardRequest.findOne({
+      where: { paymentReference },
+      include: [{ model: Student, as: 'student' }]
+    });
+    if (!cardRequest || !canAccessStudent(req, cardRequest.studentId)) {
+      return notFoundOrForbidden(res);
     }
+    if (cardRequest.paymentStatus === 'paid') {
+      return res.status(409).json({ success: false, paid: true, message: 'This request is already paid, so it can\'t be cancelled.' });
+    }
+    if (cardRequest.status === 'declined') {
+      return res.json({ success: true, message: 'This request is already cancelled.' });
+    }
+
+    // Never take the student's word for it: a payment may have gone through
+    const found = await settleIfPaidSomewhere(cardRequest);
+    if (found === 'paid') {
+      return res.status(409).json({
+        success: false,
+        paid: true,
+        message: 'We found a payment for this request, so it wasn\'t cancelled. Your card is on its way.'
+      });
+    }
+    if (found === 'unknown') {
+      return res.status(503).json({
+        success: false,
+        message: 'We couldn\'t check with the payment provider just now, so the request wasn\'t cancelled. Please try again in a few minutes.'
+      });
+    }
+
+    cardRequest.paymentStatus = 'failed';
+    cardRequest.status = 'declined';
+    await cardRequest.save();
 
     res.json({
       success: true,
-      message: 'Payment status updated'
+      message: 'Request cancelled'
     });
   } catch (error) {
     console.error('Error updating payment status:', error);
@@ -772,6 +883,7 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
     if (result.success) {
       // Update card request with Hubtel checkout ID
       cardRequest.hubtelCheckoutId = result.data.checkoutId;
+      cardRequest.hubtelCheckoutIds = allOf(cardRequest.hubtelCheckoutIds, result.data.checkoutId);
       cardRequest.paymentMethod = 'momo-hubtel';
       await cardRequest.save();
 
@@ -832,8 +944,7 @@ router.post('/hubtel-callback', async (req, res) => {
             return res.status(200).send('OK');
           }
 
-          cardRequest.paymentStatus = 'paid';
-          cardRequest.paymentVerifiedAt = new Date();
+          markPaid(cardRequest);
           await cardRequest.save();
 
           console.log('✅ Payment verified for:', clientReference);
@@ -969,8 +1080,7 @@ router.post('/check-mtn-payment', requireStudent, async (req, res) => {
       // If payment is successful, update card request
       if (result.data.status === 'SUCCESSFUL') {
         if (cardRequest.paymentStatus !== 'paid') {
-          cardRequest.paymentStatus = 'paid';
-          cardRequest.paymentVerifiedAt = new Date();
+          markPaid(cardRequest);
           cardRequest.mtnTransactionId = result.data.financialTransactionId;
           await cardRequest.save();
 
@@ -1198,6 +1308,7 @@ router.post('/paystack/initialize', requireStudent, async (req, res) => {
     cardRequest.paymentGateway = 'paystack';
     cardRequest.paymentMethod = 'paystack';
     cardRequest.gatewayReference = gatewayReference;
+    cardRequest.gatewayReferences = allOf(cardRequest.gatewayReferences, gatewayReference);
     await cardRequest.save();
 
     res.json({
@@ -1216,18 +1327,41 @@ router.post('/paystack/initialize', requireStudent, async (req, res) => {
 // References currently being settled, so the redirect and the webhook can't settle one twice at once
 const settlingReferences = new Set();
 
+// A second Paystack checkout of an already-paid request was also paid: tell staff so they can refund it.
+// Nothing is changed on the request; refunds are decided by staff.
+const flaggedSecondPayments = new Set();
+async function flagSecondPayment(cardRequest, reference) {
+  if (flaggedSecondPayments.has(reference)) return;
+  const result = await paymentGatewayService.verifyPaystackPayment(reference);
+  if (!result.verified || result.simulated) return;
+  flaggedSecondPayments.add(reference);
+  console.warn(`⚠️ Possible double payment on request ${cardRequest.requestToken}: ${reference} was also paid`);
+  notifyAdmins('payments', {
+    title: 'Possible double payment',
+    body: `Request ${cardRequest.requestToken} was paid twice on Paystack (${reference}). Check it and refund the extra payment.`,
+    url: '/admin?tab=requests',
+    tag: `double-${reference}`
+  });
+}
+
 /**
  * Confirm a Paystack reference with Paystack and settle the card request it belongs to.
  * Shared by the student's redirect (verify route) and Paystack's webhook.
  * Returns { ok, status, message }.
  */
 async function settlePaystackPayment(cardRequest, reference) {
+  // Only a checkout this request opened may settle it (any of them, not just the newest)
+  const ownReference = paystackRefsOf(cardRequest).includes(reference);
+
   if (cardRequest.paymentStatus === 'paid') {
+    // A different checkout of an already-paid request: the student may have paid twice
+    if (ownReference && cardRequest.paidReference && reference !== cardRequest.paidReference && !settlingReferences.has(reference)) {
+      flagSecondPayment(cardRequest, reference).catch(() => {});
+    }
     return { ok: true, status: 200, message: 'Payment already verified.' };
   }
 
-  // Only the reference this request's own checkout created may settle it
-  if (cardRequest.gatewayReference !== reference) {
+  if (!ownReference) {
     return { ok: false, status: 400, message: 'Payment verification failed' };
   }
 
@@ -1257,9 +1391,11 @@ async function settlePaystackPayment(cardRequest, reference) {
     }
 
     const now = new Date();
-    cardRequest.paymentStatus = 'paid';
+    markPaid(cardRequest);
     cardRequest.paidAt = now;
-    cardRequest.paymentVerifiedAt = now;
+    // Remember which checkout was paid
+    cardRequest.gatewayReference = reference;
+    cardRequest.paidReference = reference;
 
     let cardIssued = Boolean(cardRequest.virtualCardNumber);
     if (cardIssued) {
@@ -1319,7 +1455,7 @@ router.get('/paystack/verify/:reference', requireStudent, async (req, res) => {
   try {
     const { reference } = req.params;
     const cardRequest = await CardRequest.findOne({
-      where: { [Op.or]: [{ gatewayReference: reference }, { requestToken: reference }] },
+      where: { [Op.or]: [{ gatewayReference: reference }, { gatewayReferences: reference }, { requestToken: reference }] },
       include: [{ model: Student, as: 'student' }]
     });
 
@@ -1362,7 +1498,7 @@ router.post('/paystack/webhook', async (req, res) => {
     }
 
     const cardRequest = await CardRequest.findOne({
-      where: { gatewayReference: data.reference },
+      where: { [Op.or]: [{ gatewayReference: data.reference }, { gatewayReferences: data.reference }] },
       include: [{ model: Student, as: 'student' }]
     });
     if (!cardRequest) {

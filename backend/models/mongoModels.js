@@ -59,6 +59,12 @@ const cardRequestSchema = new mongoose.Schema({
   paymentGateway:     { type: String, default: 'hubtel' },
   gatewayReference:   { type: String, default: null },
   hubtelCheckoutId:   { type: String, default: null },
+  // Every checkout opened for this request, newest last. A student can open checkout more than once
+  // (two tabs, or Pay again after going back) and pay in an older one, so all of them may settle it.
+  gatewayReferences:  { type: [String], default: undefined },
+  hubtelCheckoutIds:  { type: [String], default: undefined },
+  // The Paystack checkout that settled the request
+  paidReference:      { type: String, default: null },
   mtnReferenceId:     { type: String, default: null },
   mtnTransactionId:   { type: String, default: null },
   cardStatus:         { type: String, enum: ['active', 'frozen', 'terminated', 'pending'], default: 'pending' },
