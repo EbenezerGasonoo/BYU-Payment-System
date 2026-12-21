@@ -6,6 +6,11 @@ import { useAdminAuth } from '../utils/AdminAuthContext';
 import { useImpersonation } from '../utils/ImpersonationContext';
 import { useAuth } from '../utils/AuthContext';
 import AdminChat from '../components/AdminChat';
+import {
+  IconAlert, IconArrowRight, IconBolt, IconCard, IconChat, IconCheck, IconCheckCircle, IconClock, IconClose, IconCopy,
+  IconDashboard, IconDownload, IconExternal, IconGlobe, IconLock, IconPercent, IconPhoneChat, IconPlus, IconRefresh,
+  IconSearch, IconSignOut, IconUsers, IconUserView, IconWallet, IconXCircle
+} from '../components/AdminIcons';
 import { COUNTRY_LIST, formatMoney, formatRequestPaid, getCountry, requestCurrency, requestTotalLocal } from '../utils/countries';
 import './AdminDashboard.css';
 
@@ -50,6 +55,9 @@ const STATUS_SEGMENTS = [
   { key: 'assigned', filter: 'assigned', label: 'Card assigned', color: '#0b4f3a' },
   { key: 'expired', filter: 'expired', label: 'Expired', color: '#b42318' }
 ];
+
+// Two letters for a student's avatar circle
+const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
 const ISSUER_LABELS = { manual: 'Manual assign', sudo: 'Sudo Africa', maplerad: 'Maplerad', simulation: 'Simulation' };
 const issuerLabel = (name) => (name || 'manual').split('+').map((n) => ISSUER_LABELS[n] || n).join(' → ');
@@ -289,7 +297,7 @@ function AdminDashboard() {
   const handleAssignMock = async (requestId) => {
     try {
       await adminAPI.assignMockCard(adminKey, requestId);
-      showToast('⚡ Mock Visa card assigned successfully!');
+      showToast('Mock Visa card assigned successfully!');
       await loadDashboard();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to assign card');
@@ -299,7 +307,7 @@ function AdminDashboard() {
   const handleMarkClosed = async (requestId) => {
     try {
       await adminAPI.markCardClosed(adminKey, requestId);
-      showToast('✅ Card marked as closed');
+      showToast('Card marked as closed');
       await loadDashboard();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to mark card closed');
@@ -310,13 +318,13 @@ function AdminDashboard() {
     e.preventDefault();
     const amountUsd = Number(topUpForm.amountUsd);
     if (!(amountUsd > 0)) {
-      showToast('⚠️ Enter the USD amount loaded');
+      showToast('Enter the USD amount loaded');
       return;
     }
     setTopUpLoading(true);
     try {
       await adminAPI.topUpFloat(adminKey, { ...topUpForm, amountUsd, date: topUpForm.date || undefined });
-      showToast(`✅ ${formatUsd(amountUsd)} added to ${getCountry(topUpForm.country).name} float`);
+      showToast(`${formatUsd(amountUsd)} added to ${getCountry(topUpForm.country).name} float`);
       setTopUpForm((f) => ({ ...f, amountUsd: '', note: '' }));
       await loadDashboard();
     } catch (err) {
@@ -346,7 +354,7 @@ function AdminDashboard() {
   const handleManualAssign = async (e) => {
     e.preventDefault();
     if (!cardDetails.cardNumber || !cardDetails.cardholderName || !cardDetails.expiryDate || !cardDetails.cvv) {
-      showToast('⚠️ All card details are required');
+      showToast('All card details are required');
       return;
     }
     try {
@@ -354,7 +362,7 @@ function AdminDashboard() {
         requestId: selectedRequest._id || selectedRequest.id,
         ...cardDetails
       });
-      showToast('✅ Virtual card assigned successfully!');
+      showToast('Virtual card assigned successfully!');
       closeCardForm();
       await loadDashboard();
     } catch (err) {
@@ -376,7 +384,7 @@ function AdminDashboard() {
         reference: paymentConfirmForm.reference,
         note: paymentConfirmForm.note
       });
-      showToast('✅ Payment marked as received. You can now assign the card.');
+      showToast('Payment marked as received. You can now assign the card.');
       setPaymentConfirmRequest(null);
       await loadDashboard();
     } catch (err) {
@@ -389,7 +397,7 @@ function AdminDashboard() {
   const handleAction = async (requestId, action) => {
     try {
       await adminAPI.updateAction(adminKey, { requestId, action });
-      showToast(`✅ Request marked as ${action}!`);
+      showToast(`Request marked as ${action}!`);
       await loadDashboard();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to update status');
@@ -424,7 +432,7 @@ function AdminDashboard() {
   const handleDeleteUser = async (userId) => {
     try {
       await adminAPI.deleteUser(adminKey, userId);
-      showToast('🗑️ Student account moved to Deleted');
+      showToast('Student account moved to Deleted');
       loadUsers();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to delete user');
@@ -434,7 +442,7 @@ function AdminDashboard() {
   const handleRestoreUser = async (userId) => {
     try {
       await adminAPI.restoreUser(adminKey, userId);
-      showToast('✅ Student account restored to Active');
+      showToast('Student account restored to Active');
       loadUsers();
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to restore user');
@@ -572,7 +580,7 @@ function AdminDashboard() {
             className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
             onClick={() => setActiveTab('dashboard')}
           >
-            <span className="nav-icon">📊</span>
+            <span className="nav-icon"><IconDashboard /></span>
             <span className="nav-text">Dashboard</span>
           </button>
 
@@ -580,7 +588,7 @@ function AdminDashboard() {
             className={`nav-item ${activeTab === 'requests' ? 'active' : ''}`}
             onClick={() => setActiveTab('requests')}
           >
-            <span className="nav-icon">💳</span>
+            <span className="nav-icon"><IconCard /></span>
             <span className="nav-text">Requests</span>
             {requests.length > 0 && <span className="nav-pill">{requests.length}</span>}
           </button>
@@ -589,7 +597,7 @@ function AdminDashboard() {
             className={`nav-item ${activeTab === 'countries' ? 'active' : ''}`}
             onClick={() => setActiveTab('countries')}
           >
-            <span className="nav-icon">🌍</span>
+            <span className="nav-icon"><IconGlobe /></span>
             <span className="nav-text">Countries & Float</span>
             {lowFloatCount > 0 && <span className="nav-pill nav-pill--alert">{lowFloatCount}</span>}
           </button>
@@ -598,7 +606,7 @@ function AdminDashboard() {
             className={`nav-item ${activeTab === 'users' ? 'active' : ''}`}
             onClick={() => setActiveTab('users')}
           >
-            <span className="nav-icon">👥</span>
+            <span className="nav-icon"><IconUsers /></span>
             <span className="nav-text">Students</span>
             {users.length > 0 && <span className="nav-pill">{users.length}</span>}
           </button>
@@ -607,7 +615,7 @@ function AdminDashboard() {
             className={`nav-item ${activeTab === 'chat' ? 'active' : ''}`}
             onClick={() => setActiveTab('chat')}
           >
-            <span className="nav-icon">💬</span>
+            <span className="nav-icon"><IconChat /></span>
             <span className="nav-text">Live Chat</span>
           </button>
 
@@ -620,7 +628,7 @@ function AdminDashboard() {
           </div>
 
           <button className="nav-item nav-signout" onClick={handleLogout}>
-            <span className="nav-icon">🚪</span>
+            <span className="nav-icon"><IconSignOut /></span>
             <span className="nav-text">Sign out</span>
           </button>
         </div>
@@ -637,7 +645,7 @@ function AdminDashboard() {
 
           <div className="bento-header-right">
             <div className="bento-search-pill">
-              <span className="search-icon-sm">🔍</span>
+              <span className="search-icon-sm"><IconSearch size={16} /></span>
               <input
                 type="text"
                 placeholder="Search students, cards, IDs..."
@@ -645,7 +653,7 @@ function AdminDashboard() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
               {searchQuery && (
-                <button className="search-clear-sm" onClick={() => setSearchQuery('')}>✕</button>
+                <button className="search-clear-sm" onClick={() => setSearchQuery('')} aria-label="Clear search"><IconClose size={14} /></button>
               )}
             </div>
 
@@ -667,7 +675,7 @@ function AdminDashboard() {
               onClick={() => setShowCreateStudentModal(true)}
               className="bento-btn-primary bento-btn-inline"
             >
-              + Create Student
+              <IconPlus size={16} /> Create student
             </button>
 
           </div>
@@ -680,16 +688,16 @@ function AdminDashboard() {
           ))}
         </div>
 
-        {error && <div className="bento-banner-error">⚠️ {error}</div>}
+        {error && <div className="bento-banner-error"><IconAlert /> <span>{error}</span></div>}
 
         {lowFloats.map((f) => (
-          <div key={f.country} className="bento-banner-error" style={{ cursor: 'pointer' }} onClick={() => setActiveTab('countries')}>
-            ⚠️ {countryLabel(f.country)} card float is low: {formatUsd(f.balance)} left (warning below {formatUsd(f.lowBalanceThreshold)}). Record a top-up under Countries & Float.
+          <div key={f.country} className="bento-banner-error bento-banner--warn" role="button" tabIndex={0} onClick={() => setActiveTab('countries')}>
+            <IconAlert /> <span>{countryLabel(f.country)} card float is low: {formatUsd(f.balance)} left (warning below {formatUsd(f.lowBalanceThreshold)}). Record a top-up under Countries & Float.</span>
           </div>
         ))}
         {manualCloseCount > 0 && (
-          <div className="bento-banner-error" style={{ cursor: 'pointer' }} onClick={() => { setFilter('expired'); setActiveTab('requests'); }}>
-            🔒 {manualCloseCount} expired card{manualCloseCount === 1 ? '' : 's'} must be closed by hand with the card source.
+          <div className="bento-banner-error bento-banner--warn" role="button" tabIndex={0} onClick={() => { setFilter('expired'); setActiveTab('requests'); }}>
+            <IconLock /> <span>{manualCloseCount} expired card{manualCloseCount === 1 ? '' : 's'} must be closed by hand with the card source.</span>
           </div>
         )}
 
@@ -730,17 +738,17 @@ function AdminDashboard() {
                 </select>
 
                 <button onClick={exportUsersToCSV} className="bento-btn-sm btn-ghost">
-                  📥 Export CSV
+                  <IconDownload size={16} /> Export CSV
                 </button>
                 <button onClick={loadUsers} className="bento-btn-sm btn-indigo" disabled={loading}>
-                  {loading ? '...' : '🔄 Refresh'}
+                  <IconRefresh size={16} className={loading ? 'ad-spin' : ''} /> Refresh
                 </button>
                 <button
                   onClick={() => setShowCreateStudentModal(true)}
                   className="bento-btn-sm btn-indigo"
                   style={{ background: '#0b4f3a', fontWeight: 700 }}
                 >
-                  + Create Student
+                  <IconPlus size={16} /> Create student
                 </button>
               </div>
             </div>
@@ -784,7 +792,7 @@ function AdminDashboard() {
                             className="bento-code-badge"
                             onClick={() => copyToClipboard(u.byuId, u._id || u.id)}
                           >
-                            {u.byuId} {copiedId === (u._id || u.id) ? '✓' : '📋'}
+                            {u.byuId} {copiedId === (u._id || u.id) ? <IconCheck size={14} /> : <IconCopy size={14} />}
                           </code>
                         </td>
                         <td>
@@ -810,7 +818,7 @@ function AdminDashboard() {
                                   style={{ background: '#e4f0e9', color: '#0b4f3a', border: '1px solid rgba(11,79,58,0.25)', fontWeight: 700 }}
                                   title="Impersonate this student for demo"
                                 >
-                                  🎭 Demo
+                                  <IconUserView size={15} /> View as
                                 </button>
                                 <button
                                   onClick={() => {
@@ -822,7 +830,7 @@ function AdminDashboard() {
                                   style={{ background: '#fff4e0', color: '#9a5b00', border: '1px solid #f3d3a0', fontWeight: 700 }}
                                   title="Directly issue a virtual card to this student"
                                 >
-                                  ⚡ Issue
+                                  <IconBolt size={15} /> Issue
                                 </button>
                               </>
                             )}
@@ -835,7 +843,7 @@ function AdminDashboard() {
                                 style={{ background: '#e7f4ec', color: '#1d7a4c', border: '1px solid #b9dcc8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
                                 title="Chat on WhatsApp"
                               >
-                                💬 WA
+                                <IconPhoneChat size={15} /> WhatsApp
                               </a>
                             )}
                             {u.status === 'deleted' ? (
@@ -859,7 +867,7 @@ function AdminDashboard() {
               <h2>Countries & Card Float</h2>
               <div className="bento-actions-group">
                 <button onClick={loadDashboard} className="bento-btn-sm btn-indigo" disabled={loading}>
-                  {loading ? '...' : '🔄 Refresh Data'}
+                  <IconRefresh size={16} className={loading ? 'ad-spin' : ''} /> Refresh
                 </button>
               </div>
             </div>
@@ -909,7 +917,7 @@ function AdminDashboard() {
                           <span className={`bento-badge ${c.floatLowBalance ? 'bento-badge-rose' : 'bento-badge-emerald'}`}>
                             {formatUsd(c.floatBalance)}
                           </span>
-                          {c.floatLowBalance && <div className="table-sub-info">⚠️ below {formatUsd(c.floatLowBalanceThreshold)}</div>}
+                          {c.floatLowBalance && <div className="table-sub-info">below {formatUsd(c.floatLowBalanceThreshold)}</div>}
                         </td>
                         <td className={c.needsManualClose > 0 ? 'text-rose font-semibold' : 'text-muted'} title="Expired cards to close by hand with the card source">{c.needsManualClose}</td>
                       </tr>
@@ -1034,10 +1042,10 @@ function AdminDashboard() {
                   <option value="expired">Expired</option>
                 </select>
                 <button onClick={exportRequestsToCSV} className="bento-btn-sm btn-ghost">
-                  📥 Export CSV
+                  <IconDownload size={16} /> Export CSV
                 </button>
                 <button onClick={loadDashboard} className="bento-btn-sm btn-indigo" disabled={loading}>
-                  {loading ? '...' : '🔄 Refresh Data'}
+                  <IconRefresh size={16} className={loading ? 'ad-spin' : ''} /> Refresh
                 </button>
               </div>
             </div>
@@ -1082,7 +1090,7 @@ function AdminDashboard() {
                               className="token-click"
                               onClick={() => copyToClipboard(r.requestToken, r._id || r.id)}
                             >
-                              {r.requestToken?.slice(0, 10)}... {copiedId === (r._id || r.id) ? '✓' : '📋'}
+                              {r.requestToken?.slice(0, 10)}... {copiedId === (r._id || r.id) ? <IconCheck size={14} /> : <IconCopy size={14} />}
                             </span>
                           </div>
                         </td>
@@ -1097,7 +1105,7 @@ function AdminDashboard() {
                           </span>
                           {r.status === 'pending' && (
                             isPaymentConfirmed(r)
-                              ? <span className="payment-flag paid">✓ Payment received</span>
+                              ? <span className="payment-flag paid"><IconCheck size={14} /> Payment received</span>
                               : <span className="payment-flag unpaid">Awaiting payment</span>
                           )}
                         </td>
@@ -1137,7 +1145,7 @@ function AdminDashboard() {
                               </>
                             )}
 
-                            {r.status === 'paid' && <span className="text-emerald font-semibold">✓ Completed</span>}
+                            {r.status === 'paid' && <span className="text-emerald font-semibold ad-inline"><IconCheck size={14} /> Completed</span>}
                             {r.status === 'expired' && <span className="text-rose font-semibold">⏰ Expired</span>}
                             {r.needsManualClose && (
                               <button
@@ -1145,10 +1153,10 @@ function AdminDashboard() {
                                 className="bento-action-btn amber"
                                 title="Close this card with the card source, then mark it closed here"
                               >
-                                Close by hand ✓
+                                Close by hand
                               </button>
                             )}
-                            {r.status === 'declined' && <span className="text-muted font-semibold">✗ Declined</span>}
+                            {r.status === 'declined' && <span className="text-muted font-semibold ad-inline"><IconClose size={14} /> Declined</span>}
                             {r.paymentStatus === 'paid' && (!r.refundStatus || r.refundStatus === 'none') && ['pending', 'expired', 'declined'].includes(r.status) && !r.needsManualClose && (
                               <button onClick={() => handleRefundDue(r._id || r.id)} className="bento-action-btn amber">Refund</button>
                             )}
@@ -1170,13 +1178,19 @@ function AdminDashboard() {
           <div className="bento-grid">
 
             <div className="bento-card kpi-card">
-              <span className="kpi-label">Money collected</span>
+              <div className="kpi-head">
+                <span className="kpi-label">Money collected</span>
+                <span className="kpi-icon"><IconWallet /></span>
+              </div>
               <div className="kpi-value">{formatUsd(totalVolume)}</div>
               <span className="kpi-note">{paymentsReceived} payment{paymentsReceived === 1 ? '' : 's'} received</span>
             </div>
 
             <div className="bento-card kpi-card">
-              <span className="kpi-label">Fees earned</span>
+              <div className="kpi-head">
+                <span className="kpi-label">Fees earned</span>
+                <span className="kpi-icon"><IconPercent /></span>
+              </div>
               <div className="kpi-value">{formatUsd(feesEarnedUsd)}</div>
               <span className="kpi-note">
                 {feesLocalLine || 'Service fee on paid requests'}
@@ -1184,15 +1198,21 @@ function AdminDashboard() {
             </div>
 
             <div className="bento-card kpi-card">
-              <span className="kpi-label">Cards issued</span>
+              <div className="kpi-head">
+                <span className="kpi-label">Cards issued</span>
+                <span className="kpi-icon"><IconCard /></span>
+              </div>
               <div className="kpi-value">{cardsIssued}</div>
               <span className={`kpi-note ${awaitingCard > 0 ? 'kpi-note--warn' : ''}`}>
-                {awaitingCard > 0 ? `${awaitingCard} paid and waiting for a card` : 'No paid request is waiting'}
+                {awaitingCard > 0 ? <><IconClock size={14} /> {awaitingCard} paid and waiting for a card</> : 'No paid request is waiting'}
               </span>
             </div>
 
             <div className="bento-card kpi-card">
-              <span className="kpi-label">Students</span>
+              <div className="kpi-head">
+                <span className="kpi-label">Students</span>
+                <span className="kpi-icon"><IconUsers /></span>
+              </div>
               <div className="kpi-value">{totalStudents}</div>
               <span className="kpi-note">{awaitingPayment} request{awaitingPayment === 1 ? '' : 's'} not paid yet</span>
             </div>
@@ -1259,6 +1279,7 @@ function AdminDashboard() {
               <div className="activity-list">
                 {requests.slice(0, 5).map((r) => (
                   <div key={r._id || r.id} className="activity-item">
+                    <span className="activity-avatar" aria-hidden="true">{initials(r.student?.name)}</span>
                     <div className="activity-details">
                       <span className="activity-title">{r.student?.name || 'Student request'}</span>
                       <span className="activity-sub">{countryLabel(requestCountryCode(r))} · {formatDate(r.createdAt)}</span>
@@ -1311,7 +1332,7 @@ function AdminDashboard() {
           <div className="bento-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h2>
-                <span style={{ fontSize: '1.4rem' }}>🌍</span> Create Student
+                <IconPlus size={20} /> Create student
               </h2>
               <button className="modal-close" onClick={closeCreateStudentModal}>&times;</button>
             </div>
@@ -1320,7 +1341,7 @@ function AdminDashboard() {
               <div style={{ padding: '1.5rem' }}>
                 {createStudentResult.success ? (
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>✅</div>
+                    <div className="ad-result-icon ad-result-icon--ok"><IconCheckCircle size={44} /></div>
                     <h3 style={{ color: '#1d7a4c', marginBottom: '.5rem' }}>Student Created!</h3>
                     <p style={{ color: '#4f6259' }}>{createStudentResult.name} has been registered.</p>
                     <div style={{ background: '#f7faf8', border: '1px solid #d3dfd8', borderRadius: 12, padding: '1rem', margin: '1rem 0' }}>
@@ -1336,7 +1357,7 @@ function AdminDashboard() {
                   </div>
                 ) : (
                   <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>❌</div>
+                    <div className="ad-result-icon ad-result-icon--err"><IconXCircle size={44} /></div>
                     <p style={{ color: '#b42318' }}>{createStudentResult.message}</p>
                     <button
                       className="bento-btn-sm btn-ghost"
@@ -1416,7 +1437,7 @@ function AdminDashboard() {
                 <div className="modal-actions">
                   <button type="button" onClick={closeCreateStudentModal} className="bento-btn-sm btn-ghost">Cancel</button>
                   <button type="submit" className="bento-btn-primary" disabled={createStudentLoading}>
-                    {createStudentLoading ? 'Creating...' : '🌍 Create Student →'}
+                    {createStudentLoading ? 'Creating…' : <>Create student <IconArrowRight size={16} /></>}
                   </button>
                 </div>
               </form>
@@ -1431,7 +1452,7 @@ function AdminDashboard() {
           <div className="bento-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480 }}>
             <div className="modal-header">
               <h2>
-                <span style={{ color: '#9a5b00', fontSize: '1.4rem' }}>💳</span> Manual Card Assignment
+                <IconCard size={20} /> Manual card assignment
               </h2>
               <button className="modal-close" onClick={closeCardForm}>&times;</button>
             </div>
@@ -1540,7 +1561,7 @@ function AdminDashboard() {
                     fontWeight: 800
                   }}
                 >
-                  Confirm &amp; Issue Card →
+                  Confirm &amp; issue card <IconArrowRight size={16} />
                 </button>
               </div>
             </form>
@@ -1618,7 +1639,7 @@ function AdminDashboard() {
           <div className="bento-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
             <div className="modal-header">
               <h2>
-                <span style={{ color: '#9a5b00', fontSize: '1.4rem' }}>⚡</span> Direct Card Issuance
+                <IconBolt size={20} /> Direct card issuance
               </h2>
               <button className="modal-close" onClick={() => setShowDirectIssueModal(false)}>&times;</button>
             </div>
@@ -1651,7 +1672,7 @@ function AdminDashboard() {
                     boxShadow: '0 4px 10px rgba(11,79,58,0.2)'
                   }}
                 >
-                  💳
+                  <IconCard size={22} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: '#10241c', margin: '0 0 0.25rem 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -1759,17 +1780,17 @@ function AdminDashboard() {
                   onClick={async () => {
                     setDirectIssueLoading(true);
                     try {
-                      showToast(`⚡ Visa card for $${directIssueAmount} USD successfully assigned to ${directIssueStudent.name}!`);
+                      showToast(`Visa card for $${directIssueAmount} USD successfully assigned to ${directIssueStudent.name}!`);
                       setShowDirectIssueModal(false);
                       await loadDashboard();
                     } catch (err) {
-                      showToast('❌ Failed to issue card');
+                      showToast('Failed to issue card');
                     } finally {
                       setDirectIssueLoading(false);
                     }
                   }}
                 >
-                  {directIssueLoading ? 'Generating...' : `⚡ Issue $${directIssueAmount} USD Card →`}
+                  {directIssueLoading ? 'Issuing…' : <>Issue USD {directIssueAmount} card <IconArrowRight size={16} /></>}
                 </button>
               </div>
             </div>
@@ -1851,7 +1872,7 @@ function AdminDashboard() {
                   }}
                   style={{ background: '#0b4f3a', boxShadow: '0 6px 16px rgba(11,79,58,0.2)' }}
                 >
-                  🎭 Impersonate This Student (Demo Mode) →
+                  <IconUserView size={16} /> View the site as this student
                 </button>
 
                 {selectedStudentDrawer.phone && (
@@ -1871,7 +1892,7 @@ function AdminDashboard() {
                       fontWeight: 700
                     }}
                   >
-                    💬 Direct WhatsApp Student Chat ↗
+                    <IconPhoneChat size={16} /> Message on WhatsApp <IconExternal size={14} />
                   </a>
                 )}
 
@@ -1885,7 +1906,7 @@ function AdminDashboard() {
                   }}
                   style={{ padding: '0.85rem', borderRadius: 12 }}
                 >
-                  ⚡ Issue Virtual Card To This Student
+                  <IconBolt size={16} /> Issue a virtual card
                 </button>
               </div>
             </div>
@@ -1896,7 +1917,7 @@ function AdminDashboard() {
       {/* Floating Dark Glassmorphism Toast Notification */}
       {toastMsg && (
         <div className="bento-toast" role="alert">
-          <span>⚡</span>
+          <IconCheckCircle size={18} />
           <span>{toastMsg}</span>
         </div>
       )}
