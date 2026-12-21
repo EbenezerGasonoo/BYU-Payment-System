@@ -56,7 +56,7 @@ function beep() {
  * Stays mounted while the admin is on other tabs, so new messages still ring and count.
  * active: the Live chat tab is showing. onUnreadChange(total): for the sidebar badge.
  */
-export default function AdminChat({ adminKey, active = true, onUnreadChange, onOpenStudent }) {
+export default function AdminChat({ adminKey, active = true, onUnreadChange, onOpenStudent, openSessionId }) {
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState('');
   const [conversations, setConversations] = useState([]);
@@ -174,6 +174,15 @@ export default function AdminChat({ adminKey, active = true, onUnreadChange, onO
       socketRef.current = null;
     };
   }, [adminKey, openConversation]);
+
+  // Opened from a notification: go straight to that conversation once connected
+  const openedFromLink = useRef(false);
+  useEffect(() => {
+    if (connected && openSessionId && !openedFromLink.current) {
+      openedFromLink.current = true;
+      openConversation(openSessionId);
+    }
+  }, [connected, openSessionId, openConversation]);
 
   const totalUnread = useMemo(() => conversations.reduce((sum, c) => sum + (c.unread || 0), 0), [conversations]);
   useEffect(() => { onUnreadChange?.(totalUnread); }, [totalUnread, onUnreadChange]);

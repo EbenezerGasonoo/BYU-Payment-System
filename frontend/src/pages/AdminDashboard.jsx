@@ -6,8 +6,9 @@ import { useAdminAuth } from '../utils/AdminAuthContext';
 import { useImpersonation } from '../utils/ImpersonationContext';
 import { useAuth } from '../utils/AuthContext';
 import AdminChat from '../components/AdminChat';
+import AdminNotifications from '../components/AdminNotifications';
 import {
-  IconAlert, IconArrowRight, IconBolt, IconCard, IconChat, IconCheck, IconCheckCircle, IconClock, IconClose, IconCopy,
+  IconAlert, IconArrowRight, IconBell, IconBolt, IconCard, IconChat, IconCheck, IconCheckCircle, IconClock, IconClose, IconCopy,
   IconDashboard, IconDownload, IconExternal, IconGlobe, IconLock, IconPercent, IconPhoneChat, IconPlus, IconRefresh,
   IconRestore, IconSearch, IconSignOut, IconTrash, IconUsers, IconUserView, IconWallet, IconXCircle
 } from '../components/AdminIcons';
@@ -75,7 +76,16 @@ function AdminDashboard() {
   const [filter, setFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [chatUnread, setChatUnread] = useState(0);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  // A notification can open the admin at a tab (?tab=chat&c=<conversation>)
+  const [linkParams] = useState(() => new URLSearchParams(window.location.search));
+  const [activeTab, setActiveTab] = useState(() => {
+    const t = linkParams.get('tab');
+    return ['dashboard', 'requests', 'countries', 'users', 'chat'].includes(t) ? t : 'dashboard';
+  });
+  const [showAlerts, setShowAlerts] = useState(false);
+  useEffect(() => {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+  }, []);
   const [users, setUsers] = useState([]);
   const [userFilter, setUserFilter] = useState('active');
   const [countryFilter, setCountryFilter] = useState('all');
@@ -629,12 +639,19 @@ function AdminDashboard() {
             <span>{autoRefresh ? 'Auto-Sync ON' : 'Auto-Sync OFF'}</span>
           </div>
 
+          <button type="button" className="nav-item" onClick={() => setShowAlerts(true)}>
+            <span className="nav-icon"><IconBell /></span>
+            <span className="nav-text">Phone alerts</span>
+          </button>
+
           <button className="nav-item nav-signout" onClick={handleLogout}>
             <span className="nav-icon"><IconSignOut /></span>
             <span className="nav-text">Sign out</span>
           </button>
         </div>
       </aside>
+
+      {showAlerts && <AdminNotifications adminKey={adminKey} onClose={() => setShowAlerts(false)} />}
 
       {/* ── Main Content Area ── */}
       <main className="bento-main">
@@ -710,6 +727,7 @@ function AdminDashboard() {
             adminKey={adminKey}
             active={activeTab === 'chat'}
             onUnreadChange={setChatUnread}
+            openSessionId={linkParams.get('c')}
             onOpenStudent={(byuId) => { setSearchQuery(byuId); setActiveTab('users'); }}
           />
         </div>

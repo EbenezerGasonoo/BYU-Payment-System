@@ -44,9 +44,23 @@ function ScrollManager() {
   return null;
 }
 
+// The admin installs as its own app ("Knektpay Admin", opens at /admin); the site keeps its own manifest
+function useAppManifest(isAdminPage) {
+  useEffect(() => {
+    const set = (selector, attr, value) => {
+      const el = document.head.querySelector(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+    set('link[rel="manifest"]', 'href', isAdminPage ? '/admin.webmanifest' : '/manifest.json');
+    set('meta[name="apple-mobile-web-app-title"]', 'content', isAdminPage ? 'KP Admin' : 'Knektpay');
+    set('meta[name="theme-color"]', 'content', isAdminPage ? '#08382a' : '#0b4f3a');
+  }, [isAdminPage]);
+}
+
 function AppContent() {
   const location = useLocation();
   const isAdminPage = location.pathname.startsWith('/admin');
+  useAppManifest(isAdminPage);
 
   return (
     <div className={`app ${isAdminPage ? '' : 'cp-site'}`}>

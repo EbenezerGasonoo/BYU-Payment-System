@@ -1,6 +1,7 @@
 const store = require('./chatStore');
 const { isValidAdminKey } = require('../middleware/adminAuth');
 const { studentFromToken } = require('../utils/studentAuth');
+const { notifyAdmins } = require('../utils/push');
 
 // Live chat between students and Knektpay support.
 //
@@ -144,6 +145,15 @@ function registerChat(io) {
         io.to(target).emit('message', saved);
         io.to('admins').emit('message', saved);
         reply({ ok: true, message: saved });
+        if (role === 'student') {
+          // Phones get a push; the admin app skips showing it when it is already open on screen
+          notifyAdmins('chat', {
+            title: `${socket.data.name || 'A student'} on live chat`,
+            body: message,
+            url: `/admin?tab=chat&c=${encodeURIComponent(target)}`,
+            tag: `chat-${target}`
+          });
+        }
       } catch (err) {
         console.error('Chat message failed:', err.message);
         reply({ ok: false, error: 'The message could not be sent. Try again.' });

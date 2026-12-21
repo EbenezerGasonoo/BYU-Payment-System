@@ -116,6 +116,23 @@ const chatMessageSchema = new mongoose.Schema({
 }, { timestamps: true, collection: 'chatmessages' });
 chatMessageSchema.index({ sessionId: 1, createdAt: -1 });
 
+// ── PushSubscription (Mongoose / MongoDB) ────────────────────────
+// One admin phone or browser that asked for push notifications
+const pushSubscriptionSchema = new mongoose.Schema({
+  endpoint: { type: String, required: true, unique: true },
+  keys: {
+    p256dh: { type: String, required: true },
+    auth:   { type: String, required: true }
+  },
+  label:      { type: String, default: null },  // e.g. "Android phone"
+  adminEmail: { type: String, default: null },  // who turned it on, when signed in with an emailed code
+  topics: {
+    chat:     { type: Boolean, default: true },
+    payments: { type: Boolean, default: true }
+  },
+  lastSentAt: { type: Date, default: null }
+}, { timestamps: true, collection: 'pushsubscriptions' });
+
 // ── FloatEntry (Mongoose / MongoDB) ──────────────────────────────
 // One line of a country's USD card float: positive top-ups, negative card debits
 const floatEntrySchema = new mongoose.Schema({
@@ -131,6 +148,7 @@ const MongoStudent        = mongoose.model('Student',        studentSchema);
 const MongoCardRequest    = mongoose.model('CardRequest',    cardRequestSchema);
 const MongoContactMessage = mongoose.model('ContactMessage', contactMessageSchema);
 const MongoChatMessage    = mongoose.model('ChatMessage',    chatMessageSchema);
+const MongoPushSubscription = mongoose.model('PushSubscription', pushSubscriptionSchema);
 const MongoFloatEntry     = mongoose.model('FloatEntry',     floatEntrySchema);
 
-module.exports = { MongoStudent, MongoCardRequest, MongoContactMessage, MongoChatMessage, MongoFloatEntry };
+module.exports = { MongoStudent, MongoCardRequest, MongoContactMessage, MongoChatMessage, MongoFloatEntry, MongoPushSubscription };

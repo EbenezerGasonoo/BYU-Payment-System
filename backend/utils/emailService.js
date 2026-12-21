@@ -1,10 +1,19 @@
 const { sendMail, isEmailConfigured, verifyMailer } = require('./mailer');
+const { notifyAdmins } = require('./push');
 
 // Check the configured email provider once on startup
 verifyMailer();
 
 // Send email to admin when student requests card
 const notifyAdminNewRequest = async (student, cardRequest) => {
+  // Push to admin phones first; it does not depend on email being set up
+  notifyAdmins('payments', {
+    title: 'Payment received',
+    body: `${student?.name || 'A student'} paid for a USD ${cardRequest?.amount ?? ''} card. Assign a card.`,
+    url: '/admin?tab=requests',
+    tag: `pay-${cardRequest?.requestToken || cardRequest?._id || Date.now()}`
+  });
+
   if (!isEmailConfigured()) {
     console.warn('⚠️  Email not configured. Skipping admin notification.');
     return;
