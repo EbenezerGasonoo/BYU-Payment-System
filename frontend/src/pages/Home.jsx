@@ -139,10 +139,9 @@ function Home() {
       <section className="hm-hero" ref={heroRef}>
         <div className="cp-container hm-hero__grid">
           <div className="hm-hero__copy">
-            <span className="hm-badge"><span className="hm-badge__dot" aria-hidden="true" />For BYU-Pathway students in Ghana and Nigeria</span>
             <h1>School fees in dollars. <span className="hm-grad">Paid in cedis or naira.</span></h1>
             <p className="cp-flow__lead">
-              Pay with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
+              Pay your BYU-Pathway fees with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
             </p>
             <p className="cp-muted">
               {SERVICE.networks.join(', ')} in Ghana. {(() => { const m = SERVICE.nigeriaMethods.join(', '); return m.charAt(0).toUpperCase() + m.slice(1); })()} in Nigeria.
