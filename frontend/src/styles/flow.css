@@ -187,7 +187,8 @@
 .hm-band .hm-stats dt { color: rgba(255, 255, 255, .75); }
 .hm-band .hm-stats dd { color: #fff; max-width: none; }
 
-.hm-problem { position: relative; display: flex; align-items: center; min-height: 600px; background: #0e0e0e; color: #fff; }
+.hm-problem { position: relative; display: flex; align-items: center; width: calc(100% - 48px); max-width: calc(var(--cp-max) - 48px); min-height: 420px; margin: 56px auto 0; padding: 56px 24px; border-radius: 24px; background: #0e0e0e; color: #fff; overflow: hidden; }
+.hm-problem__media { left: auto; width: 62%; -webkit-mask-image: linear-gradient(to right, transparent, #000 30%); mask-image: linear-gradient(to right, transparent, #000 30%); }
 .hm-problem__media > img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
 .hm-problem__copy { max-width: 430px; display: flex; flex-direction: column; gap: 16px; }
 .hm-problem .hm-h2, .hm-problem p { color: #fff; }
@@ -224,7 +225,8 @@
   .hm-hero__media > img, .hm-hero__media > video { object-position: 92% 50%; }
   .hm-hero .hm-hero__copy { max-width: none; padding-top: 28px; }
   .hm-band .hm-stats { justify-content: start; }
-  .hm-problem { display: block; min-height: 0; padding-bottom: 48px; }
+  .hm-problem { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0 0 48px; border-radius: 0; }
+  .hm-problem__media { width: auto; -webkit-mask-image: none; mask-image: none; }
   .hm-problem__media > img { object-position: 88% 50%; }
   .hm-problem__copy { max-width: none; padding-top: 24px; }
   .hm-solution__grid, .hm-success__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
