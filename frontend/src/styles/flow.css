@@ -118,8 +118,6 @@
 /* Home: modern layer */
 .hm-hero { padding: 64px 0 80px; background: var(--cp-paper); }
 .hm-hero__grid { position: relative; z-index: 1; align-items: center; }
-.hm-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--cp-line); font-size: 14px; font-weight: 600; color: var(--cp-brand); }
-.hm-badge__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cp-accent); }
 .hm h1 { font-size: clamp(38px, 5.6vw, 64px); line-height: 1.02; letter-spacing: -0.03em; }
 .hm-grad { color: var(--cp-brand); }
 .hm-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0; margin: 10px 0 0; }
