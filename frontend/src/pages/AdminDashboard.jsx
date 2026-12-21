@@ -9,7 +9,7 @@ import AdminChat from '../components/AdminChat';
 import {
   IconAlert, IconArrowRight, IconBolt, IconCard, IconChat, IconCheck, IconCheckCircle, IconClock, IconClose, IconCopy,
   IconDashboard, IconDownload, IconExternal, IconGlobe, IconLock, IconPercent, IconPhoneChat, IconPlus, IconRefresh,
-  IconSearch, IconSignOut, IconUsers, IconUserView, IconWallet, IconXCircle
+  IconRestore, IconSearch, IconSignOut, IconTrash, IconUsers, IconUserView, IconWallet, IconXCircle
 } from '../components/AdminIcons';
 import { COUNTRY_LIST, formatMoney, formatRequestPaid, getCountry, requestCurrency, requestTotalLocal } from '../utils/countries';
 import './AdminDashboard.css';
@@ -743,118 +743,94 @@ function AdminDashboard() {
                 <button onClick={loadUsers} className="bento-btn-sm btn-indigo" disabled={loading}>
                   <IconRefresh size={16} className={loading ? 'ad-spin' : ''} /> Refresh
                 </button>
-                <button
-                  onClick={() => setShowCreateStudentModal(true)}
-                  className="bento-btn-sm btn-indigo"
-                  style={{ background: '#0b4f3a', fontWeight: 700 }}
-                >
-                  <IconPlus size={16} /> Create student
-                </button>
               </div>
             </div>
 
             <div className="bento-table-wrapper">
-              <table className="bento-table">
+              <table className="bento-table students-table">
                 <thead>
                   <tr>
-                    <th>Student Name</th>
+                    <th>Student</th>
                     <th>BYU ID</th>
                     <th>Country</th>
-                    <th>Pathway Email</th>
-                    <th>Phone</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th>Actions</th>
+                    <th className="col-optional">Phone</th>
+                    <th className="col-optional">Joined</th>
+                    <th className="col-actions"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredUsers.length === 0 ? (
                     <tr>
-                      <td colSpan="8" className="bento-table-empty">
+                      <td colSpan="6" className="bento-table-empty">
                         No student accounts found {searchQuery ? `matching "${searchQuery}"` : ''}.
                       </td>
                     </tr>
                   ) : (
-                    filteredUsers.map((u) => (
-                      <tr key={u._id || u.id}>
-                        <td
-                          className="font-semibold text-white"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => setSelectedStudentDrawer(u)}
-                          title="Click to view full student profile"
-                        >
-                          <span style={{ textDecoration: 'underline dotted rgba(16,36,28,0.4)', textUnderlineOffset: 4 }}>
-                            {u.name}
-                          </span>
-                        </td>
-                        <td>
-                          <code
-                            className="bento-code-badge"
-                            onClick={() => copyToClipboard(u.byuId, u._id || u.id)}
-                          >
-                            {u.byuId} {copiedId === (u._id || u.id) ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                          </code>
-                        </td>
-                        <td>
-                          <span className="country-pill">
-                            {countryLabel(u.countryCode || 'GH')}
-                          </span>
-                        </td>
-                        <td>{u.email}</td>
-                        <td>{u.phone}</td>
-                        <td>
-                          <span className={`bento-badge ${u.status === 'deleted' ? 'bento-badge-rose' : 'bento-badge-emerald'}`}>
-                            {u.status || 'active'}
-                          </span>
-                        </td>
-                        <td>{formatDate(u.createdAt)}</td>
-                        <td>
-                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                            {u.status !== 'deleted' && (
-                              <>
-                                <button
-                                  onClick={() => handleImpersonate(u)}
-                                  className="bento-action-btn"
-                                  style={{ background: '#e4f0e9', color: '#0b4f3a', border: '1px solid rgba(11,79,58,0.25)', fontWeight: 700 }}
-                                  title="Impersonate this student for demo"
+                    filteredUsers.map((u) => {
+                      const id = u._id || u.id;
+                      const deleted = u.status === 'deleted';
+                      return (
+                        <tr key={id}>
+                          <td className="student-cell">
+                            <button type="button" className="student-cell__name" onClick={() => setSelectedStudentDrawer(u)} title="Open the student's profile">
+                              {u.name}
+                            </button>
+                            <span className="student-cell__email" title={u.email}>{u.email}</span>
+                          </td>
+                          <td>
+                            <button type="button" className="bento-code-badge" onClick={() => copyToClipboard(u.byuId, id)} title="Copy BYU ID">
+                              {u.byuId} {copiedId === id ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                            </button>
+                          </td>
+                          <td>
+                            <span className="country-pill">{countryLabel(u.countryCode || 'GH')}</span>
+                          </td>
+                          <td className="col-optional">{u.phone || '—'}</td>
+                          <td className="col-optional">{formatDate(u.createdAt)}</td>
+                          <td className="col-actions">
+                            <div className="row-actions">
+                              {!deleted && (
+                                <>
+                                  <button type="button" onClick={() => handleImpersonate(u)} className="icon-btn" title="View the site as this student" aria-label={`View the site as ${u.name}`}>
+                                    <IconUserView size={17} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setDirectIssueStudent(u); setDirectIssueAmount(150); setShowDirectIssueModal(true); }}
+                                    className="icon-btn icon-btn--mango"
+                                    title="Issue a virtual card"
+                                    aria-label={`Issue a virtual card to ${u.name}`}
+                                  >
+                                    <IconBolt size={17} />
+                                  </button>
+                                </>
+                              )}
+                              {u.phone && (
+                                <a
+                                  href={`https://wa.me/${u.phone.replace(/[^0-9]/g, '')}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="icon-btn"
+                                  title="Message on WhatsApp"
+                                  aria-label={`Message ${u.name} on WhatsApp`}
                                 >
-                                  <IconUserView size={15} /> View as
+                                  <IconPhoneChat size={17} />
+                                </a>
+                              )}
+                              {deleted ? (
+                                <button type="button" onClick={() => handleRestoreUser(id)} className="icon-btn" title="Restore this account" aria-label={`Restore ${u.name}`}>
+                                  <IconRestore size={17} />
                                 </button>
-                                <button
-                                  onClick={() => {
-                                    setDirectIssueStudent(u);
-                                    setDirectIssueAmount(150);
-                                    setShowDirectIssueModal(true);
-                                  }}
-                                  className="bento-action-btn"
-                                  style={{ background: '#fff4e0', color: '#9a5b00', border: '1px solid #f3d3a0', fontWeight: 700 }}
-                                  title="Directly issue a virtual card to this student"
-                                >
-                                  <IconBolt size={15} /> Issue
+                              ) : (
+                                <button type="button" onClick={() => handleDeleteUser(id)} className="icon-btn icon-btn--danger" title="Delete this account" aria-label={`Delete ${u.name}`}>
+                                  <IconTrash size={17} />
                                 </button>
-                              </>
-                            )}
-                            {u.phone && (
-                              <a
-                                href={`https://wa.me/${u.phone.replace(/[^0-9]/g, '')}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="bento-action-btn"
-                                style={{ background: '#e7f4ec', color: '#1d7a4c', border: '1px solid #b9dcc8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}
-                                title="Chat on WhatsApp"
-                              >
-                                <IconPhoneChat size={15} /> WhatsApp
-                              </a>
-                            )}
-                            {u.status === 'deleted' ? (
-                              <button onClick={() => handleRestoreUser(u._id || u.id)} className="bento-action-btn green">Restore</button>
-                            ) : (
-                              <button onClick={() => handleDeleteUser(u._id || u.id)} className="bento-action-btn red">Delete</button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>

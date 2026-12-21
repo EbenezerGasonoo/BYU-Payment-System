@@ -1779,3 +1779,55 @@
 .bento-table td.table-wrap, .bento-table td .table-sub-info { white-space: normal; }
 .bento-code-badge { display: inline-flex; align-items: center; gap: 5px; font-family: var(--cp-mono, monospace); }
 .country-pill, .country-pill-xs { background: #e4f0e9; border: 0; color: #0b4f3a; font-weight: 600; }
+
+/* Students table: fits its card, no sideways scrolling */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.students-table { width: 100%; }
+.students-table th, .students-table td { padding-left: 14px; padding-right: 14px; }
+.students-table .student-cell { white-space: normal; max-width: 280px; }
+.student-cell__name {
+  display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font: inherit; font-weight: 700; color: #10241c;
+}
+.student-cell__name:hover { color: #0b4f3a; text-decoration: underline; text-underline-offset: 3px; }
+.student-cell__email {
+  display: block; margin-top: 2px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #4f6259; font-size: 0.8rem;
+}
+.students-table .bento-code-badge { border-style: solid; }
+.students-table .col-actions { width: 1%; text-align: right; }
+.row-actions { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.icon-btn {
+  width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  border-radius: 9px; border: 1px solid #dfe8e3; background: #ffffff; color: #0b4f3a; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: #e4f0e9; border-color: #c6ddd0; }
+.icon-btn:focus-visible { outline: 2px solid #0b4f3a; outline-offset: 1px; }
+.icon-btn--mango { color: #9a5b00; }
+.icon-btn--mango:hover { background: #fff4e0; border-color: #f3d3a0; }
+.icon-btn--danger { color: #b42318; }
+.icon-btn--danger:hover { background: #fdecea; border-color: #f0c4bf; }
+@media (max-width: 1280px) {
+  .students-table .col-optional { display: none; }
+}
+
+/* Card headers: let the toolbar wrap instead of pushing the page wider */
+.bento-card-header { flex-wrap: wrap; gap: 12px; }
+.bento-actions-group { flex-wrap: wrap; }
+
+/* Phones: each student becomes a small card */
+@media (max-width: 640px) {
+  .students-table, .students-table tbody { display: block; }
+  .students-table thead { display: none; }
+  .students-table tr {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
+    padding: 14px 12px; border-bottom: 1px solid #edf2ef;
+  }
+  .students-table td { display: block; padding: 0; border: 0; white-space: normal; }
+  .students-table .student-cell { grid-column: 1 / -1; max-width: none; }
+  .student-cell__email { max-width: 100%; }
+  .students-table .col-actions { grid-column: 1 / -1; text-align: left; width: auto; }
+  .students-table .row-actions { justify-content: flex-start; }
+  .students-table td.bento-table-empty { grid-column: 1 / -1; text-align: center; }
+}
