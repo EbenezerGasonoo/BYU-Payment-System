@@ -308,6 +308,13 @@ export const adminAPI = {
   }
 };
 
+// Admin sign-in with an emailed code
+export const adminAuthAPI = {
+  options: async () => (await axios.get(`${API_BASE_URL}/admin-auth/options`)).data,
+  requestCode: async (email) => (await axios.post(`${API_BASE_URL}/admin-auth/request-code`, { email })).data,
+  verifyCode: async (email, code) => (await axios.post(`${API_BASE_URL}/admin-auth/verify-code`, { email, code })).data
+};
+
 // Contact API calls
 export const contactAPI = {
   submitMessage: async (data) => {

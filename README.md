@@ -104,7 +104,8 @@ All guides are in the `docs/` folder:
 
 **URL:** https://byupay.vercel.app/admin  
 **Admin Key:** set via the `ADMIN_KEY` environment variable on Railway (never commit it)  
-*Change this in production!*
+*Change this in production!*  
+**Email code sign-in:** list admin emails in `ADMIN_EMAILS` on Railway (comma-separated). Those people can ask for a 6-digit code by email instead of typing the key; a session lasts 12 hours. Taking an email off the list signs that person out.
 
 ---
 
