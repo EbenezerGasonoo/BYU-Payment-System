@@ -5,6 +5,7 @@ import { SERVICE, SUPPORT } from '../utils/siteInfo';
 import PhoneDemo from '../components/PhoneDemo';
 import { formatMoney } from '../utils/countries';
 import '../styles/home.css';
+import Media from '../components/Media';
 
 const CALC_CURRENCIES = [
   { code: 'GHS', label: 'Ghana', name: 'cedis', fallback: SERVICE.fallbackGhsRate },
@@ -130,15 +131,17 @@ function StickyCta({ user, heroRef }) {
   );
 }
 
+// Set to a file in public/videos (for example '/videos/hero.mp4') to play it in place of the top photo
+const HERO_VIDEO = null;
+
 function Home() {
   const { user } = useAuth();
   const heroRef = useRef(null);
 
   return (
     <div className="home hm">
-      <section className="hm-hero" ref={heroRef}>
-        <div className="cp-container hm-hero__grid">
-          <div className="hm-hero__copy">
+      <section className="hm-hero hm-bleed" ref={heroRef}>
+          <div className="hm-hero__copy hm-bleed__text">
             <h1>School fees in dollars. <span className="hm-grad">Paid in cedis or naira.</span></h1>
             <p className="cp-flow__lead">
               Pay your BYU-Pathway fees with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
@@ -165,17 +168,10 @@ function Home() {
               <div><dt>Card works for</dt><dd>{SERVICE.cardValidity}</dd></div>
             </dl>
           </div>
-          <FeeCalculator />
-        </div>
+          <div className="hm-bleed__media hm-bleed__media--hero">
+            <Media image="/images/home-paying.webp" video={HERO_VIDEO} alt="A woman at her kitchen table using her phone, with a notebook open" />
+          </div>
       </section>
-
-      <div className="hm-photos">
-        <div className="cp-container hm-photos__grid">
-          <img src="/images/home-paying.webp" width="864" height="1152" loading="lazy" alt="A woman at her kitchen table using her phone, with a notebook open" />
-          <img className="hm-photos__study" src="/images/home-studying.webp" width="864" height="1152" loading="lazy" alt="A man taking notes beside his laptop in the evening" />
-          <img className="hm-photos__wide" src="/images/home-friends.webp" width="1152" height="864" loading="lazy" alt="Two students laughing over a phone on a bench outside" />
-        </div>
-      </div>
 
       <section id="how-it-works" className="cp-section cp-section--white">
         <div className="cp-container hm-how">
@@ -195,7 +191,8 @@ function Home() {
       </section>
 
       <section id="fees" className="cp-section">
-        <div className="cp-container hm-narrow">
+        <div className="cp-container hm-fees">
+          <div>
           <h2 className="hm-h2">One fee, shown up front</h2>
           <p className="cp-flow__lead">You pay the tuition amount plus a {SERVICE.feePercent}% service fee. No sign-up cost and no monthly charge.</p>
           <dl className="hm-facts">
@@ -210,11 +207,16 @@ function Home() {
               <div key={term} className={i === 0 ? 'is-feature' : undefined}><dt>{term}</dt><dd>{desc}</dd></div>
             ))}
           </dl>
+          </div>
+          <FeeCalculator />
         </div>
       </section>
 
-      <section className="cp-section hm-ready">
-        <div className="cp-container hm-narrow">
+      <section className="hm-ready hm-bleed">
+          <div className="hm-bleed__media">
+            <Media image="/images/home-friends.webp" loading="lazy" alt="Two students laughing over a phone on a bench outside" />
+          </div>
+          <div className="hm-bleed__text">
           <h2 className="hm-h2">Request your card when you are ready to pay</h2>
           <p>Your card works for {SERVICE.cardValidity} after it is issued. Have these ready first:</p>
           <ul className="hm-list">
@@ -224,11 +226,11 @@ function Home() {
             <li><CheckIcon /> Enough money for the full local total</li>
           </ul>
           <p className="cp-muted">Requests are handled {SUPPORT.hours}.</p>
-        </div>
+          </div>
       </section>
 
-      <section id="questions" className="cp-section cp-section--white">
-        <div className="cp-container hm-narrow">
+      <section id="questions" className="hm-faq hm-bleed">
+          <div className="hm-bleed__text">
           <h2 className="hm-h2">Before you pay</h2>
           {QUICK_FAQ.map((item, i) => (
             <details key={item.q} className="cp-fold" open={i === 0}>
@@ -240,7 +242,10 @@ function Home() {
             More answers on the <Link to="/faq">FAQ page</Link>, or message us on{' '}
             <a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>.
           </p>
-        </div>
+          </div>
+          <div className="hm-bleed__media hm-bleed__media--study">
+            <Media image="/images/home-studying.webp" loading="lazy" alt="A man taking notes beside his laptop in the evening" />
+          </div>
       </section>
 
       <section className="closing">
