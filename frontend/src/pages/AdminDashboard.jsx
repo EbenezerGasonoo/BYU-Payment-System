@@ -45,7 +45,7 @@ const TAB_TITLES = {
   requests: { title: 'Card requests', sub: 'Confirm payments, assign cards and handle refunds' },
   countries: { title: 'Countries & float', sub: 'Each country\'s card issuer, money collected and card float' },
   users: { title: 'Students', sub: 'Accounts, verification and impersonation' },
-  chat: { title: 'Live chat', sub: 'Talk to students who are on the site now' }
+  chat: { title: 'Live chat', sub: 'Every conversation with students, newest first' }
 };
 
 // Dashboard donut and legend, in the brand's colours
@@ -74,6 +74,7 @@ function AdminDashboard() {
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [chatUnread, setChatUnread] = useState(0);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [users, setUsers] = useState([]);
   const [userFilter, setUserFilter] = useState('active');
@@ -617,6 +618,7 @@ function AdminDashboard() {
           >
             <span className="nav-icon"><IconChat /></span>
             <span className="nav-text">Live Chat</span>
+            {chatUnread > 0 && <span className="nav-pill nav-pill--alert" aria-label={`${chatUnread} unread`}>{chatUnread}</span>}
           </button>
 
         </nav>
@@ -702,11 +704,17 @@ function AdminDashboard() {
         )}
 
         {/* Dynamic Tab Switcher Content */}
-        {activeTab === 'chat' ? (
-          <div className="bento-card-full">
-            <AdminChat adminKey={adminKey} />
-          </div>
-        ) : activeTab === 'users' ? (
+        {/* Live chat stays connected on every tab so new messages ring and count */}
+        <div className="bento-card-full ac-host" style={activeTab === 'chat' ? undefined : { display: 'none' }}>
+          <AdminChat
+            adminKey={adminKey}
+            active={activeTab === 'chat'}
+            onUnreadChange={setChatUnread}
+            onOpenStudent={(byuId) => { setSearchQuery(byuId); setActiveTab('users'); }}
+          />
+        </div>
+
+        {activeTab === 'chat' ? null : activeTab === 'users' ? (
           /* ── Students Tab ── */
           <div className="bento-card-full">
             <div className="bento-card-header">

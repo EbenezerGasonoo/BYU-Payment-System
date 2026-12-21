@@ -119,3 +119,9 @@ export const IconTrash = (p) => (
 export const IconRestore = (p) => (
   <Icon {...p}><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3 4v4.5h4.5" /></Icon>
 );
+export const IconSend = (p) => (
+  <Icon {...p}><path d="M21 3 10.5 13.5" /><path d="M21 3 14.5 21l-4-7.5L3 9.5 21 3z" /></Icon>
+);
+export const IconChevronDown = (p) => (
+  <Icon {...p}><path d="m6 9 6 6 6-6" /></Icon>
+);

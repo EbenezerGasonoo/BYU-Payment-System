@@ -1,91 +1,174 @@
-const { ChatMessage } = require('../models');
+const store = require('./chatStore');
 const { isValidAdminKey } = require('../middleware/adminAuth');
+const { studentFromToken } = require('../utils/studentAuth');
+
+// Live chat between students and Knektpay support.
+//
+// Students: each browser keeps one long random conversation id (chat_<uuid>), which works as its secret.
+//   A student socket can only read and write its own conversation.
+// Admins: prove the admin key (or an emailed-code session), join the "admins" room, and see every
+//   conversation in an inbox. Admin sockets never join conversation rooms, so conversations can't mix.
 
 const MAX_MESSAGE_LENGTH = 2000;
+const STUDENT_SESSION = /^chat_[A-Za-z0-9-]{20,64}$/;
+const ANY_SESSION = /^[\w.-]{1,100}$/; // admins can also open conversations from the old widget
+const SUPPORT_NAME = 'Knektpay support';
+const RATE_WINDOW_MS = 10 * 1000;
+const RATE_MAX = 8;
 
-// Live chat: students talk to support; only sockets that proved the admin key act as admins
+const cleanName = (value) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
 function registerChat(io) {
-  const activeSessions = new Map(); // sessionId -> socket.id
-  const adminSockets = new Set();
+  // sessionId -> number of open student tabs, for the inbox's online dots
+  const studentTabs = new Map();
 
-  const notifyAdmins = (event, payload) => {
-    adminSockets.forEach((id) => io.to(id).emit(event, payload));
+  const adminCount = () => io.sockets.adapter.rooms.get('admins')?.size || 0;
+  const sendSupportStatus = (target = io.to('students')) => target.emit('support-status', { online: adminCount() > 0 });
+
+  const tooFast = (socket) => {
+    const now = Date.now();
+    const recent = (socket.data.sent || []).filter((t) => now - t < RATE_WINDOW_MS);
+    recent.push(now);
+    socket.data.sent = recent;
+    return recent.length > RATE_MAX;
   };
 
   io.on('connection', (socket) => {
-    socket.on('join-chat', async ({ sessionId, userName, isAdmin, adminKey } = {}) => {
-      if (!sessionId || typeof sessionId !== 'string') return;
+    socket.data = {};
 
-      if (isAdmin) {
-        if (!isValidAdminKey(adminKey)) {
-          socket.emit('message-error', 'Not authorized');
-          return;
-        }
-        adminSockets.add(socket.id);
-      } else {
-        activeSessions.set(sessionId, socket.id);
-        notifyAdmins('new-chat-session', { sessionId, userName });
+    // ── Students ──
+    socket.on('student:join', async ({ sessionId, name, token } = {}) => {
+      if (socket.data.role) return;
+      if (typeof sessionId !== 'string' || !STUDENT_SESSION.test(sessionId)) {
+        socket.emit('chat-error', 'This chat could not start. Reload the page and try again.');
+        return;
       }
-
+      let student = null;
+      try {
+        student = token ? await studentFromToken(token) : null;
+      } catch (err) {
+        console.error('Chat sign-in check failed:', err.message);
+      }
+      Object.assign(socket.data, {
+        role: 'student',
+        sessionId,
+        name: student?.name || cleanName(name) || null,
+        byuId: student?.byuId || null,
+        signedIn: Boolean(student)
+      });
       socket.join(sessionId);
+      socket.join('students');
 
+      const tabs = (studentTabs.get(sessionId) || 0) + 1;
+      studentTabs.set(sessionId, tabs);
+      if (tabs === 1) io.to('admins').emit('presence', { sessionId, online: true });
+
+      socket.emit('joined', { name: socket.data.name, signedIn: socket.data.signedIn });
+      sendSupportStatus(socket);
       try {
-        const messages = await ChatMessage.findAll({
-          where: { sessionId },
-          order: [['createdAt', 'ASC']],
-          limit: 50
-        });
-        socket.emit('previous-messages', messages);
-      } catch (error) {
-        console.error('Error loading chat history:', error.message);
-        socket.emit('previous-messages', []);
+        socket.emit('history', await store.history(sessionId));
+      } catch (err) {
+        console.error('Chat history failed:', err.message);
+        socket.emit('history', []);
       }
     });
 
-    socket.on('send-message', async (data = {}) => {
+    // A guest tells us their name before writing
+    socket.on('student:set-name', ({ name } = {}) => {
+      if (socket.data.role !== 'student' || socket.data.signedIn) return;
+      socket.data.name = cleanName(name) || null;
+    });
+
+    // ── Admins ──
+    socket.on('admin:join', async ({ adminKey } = {}) => {
+      if (!isValidAdminKey(adminKey)) {
+        socket.emit('chat-error', 'Not authorized');
+        return;
+      }
+      socket.data.role = 'admin';
+      socket.join('admins');
+      sendSupportStatus();
       try {
-        const { sessionId, senderName } = data;
-        const message = typeof data.message === 'string' ? data.message.trim() : '';
-        // Only an authenticated admin socket may speak as the admin
-        const sender = adminSockets.has(socket.id) ? 'admin' : 'user';
-
-        if (!sessionId || !message || message.length > MAX_MESSAGE_LENGTH) {
-          socket.emit('message-error', 'Invalid message');
-          return;
-        }
-
-        const chatMessage = await ChatMessage.create({
-          sessionId,
-          sender,
-          senderName: String(senderName || (sender === 'admin' ? 'Admin' : 'Student')).slice(0, 80),
-          message
+        socket.emit('conversations', {
+          items: await store.conversations(),
+          online: Array.from(studentTabs.keys())
         });
-
-        io.to(sessionId).emit('new-message', chatMessage);
-        if (sender === 'user') {
-          notifyAdmins('new-user-message', { sessionId, senderName, message: chatMessage });
-        }
-      } catch (error) {
-        console.error('Error saving message:', error.message);
-        socket.emit('message-error', 'Failed to send message');
+      } catch (err) {
+        console.error('Chat inbox failed:', err.message);
+        socket.emit('chat-error', 'Conversations could not be loaded.');
       }
     });
 
-    socket.on('get-active-chats', () => {
-      if (!adminSockets.has(socket.id)) return;
-      socket.emit('active-chats', Array.from(activeSessions.keys()));
+    socket.on('admin:open', async ({ sessionId } = {}, ack) => {
+      if (socket.data.role !== 'admin' || typeof sessionId !== 'string' || !ANY_SESSION.test(sessionId)) return;
+      try {
+        const messages = await store.history(sessionId);
+        await store.markRead(sessionId);
+        io.to('admins').emit('conversation-read', { sessionId });
+        if (typeof ack === 'function') ack({ ok: true, messages });
+      } catch (err) {
+        console.error('Chat open failed:', err.message);
+        if (typeof ack === 'function') ack({ ok: false, error: 'This conversation could not be loaded.' });
+      }
     });
 
-    socket.on('typing', ({ sessionId, userName, isTyping } = {}) => {
-      if (sessionId) socket.to(sessionId).emit('user-typing', { userName, isTyping });
+    // The admin has the conversation open while new messages arrive
+    socket.on('admin:read', async ({ sessionId } = {}) => {
+      if (socket.data.role !== 'admin' || typeof sessionId !== 'string' || !ANY_SESSION.test(sessionId)) return;
+      try {
+        await store.markRead(sessionId);
+        io.to('admins').emit('conversation-read', { sessionId });
+      } catch (err) {
+        console.error('Chat mark-read failed:', err.message);
+      }
+    });
+
+    // ── Both ──
+    socket.on('message', async ({ sessionId, text } = {}, ack) => {
+      const reply = (res) => { if (typeof ack === 'function') ack(res); };
+      const { role } = socket.data;
+      const message = typeof text === 'string' ? text.trim() : '';
+
+      if (!role) return reply({ ok: false, error: 'Not connected to a chat yet.' });
+      if (!message) return reply({ ok: false, error: 'Write a message first.' });
+      if (message.length > MAX_MESSAGE_LENGTH) return reply({ ok: false, error: `Keep it under ${MAX_MESSAGE_LENGTH} characters.` });
+      if (tooFast(socket)) return reply({ ok: false, error: 'You are sending messages too fast. Wait a moment.' });
+
+      const target = role === 'student' ? socket.data.sessionId : sessionId;
+      if (typeof target !== 'string' || !ANY_SESSION.test(target)) return reply({ ok: false, error: 'Unknown conversation.' });
+
+      try {
+        const saved = await store.saveMessage(role === 'student'
+          ? { sessionId: target, sender: 'user', senderName: socket.data.name, byuId: socket.data.byuId, message }
+          : { sessionId: target, sender: 'admin', senderName: SUPPORT_NAME, message });
+        io.to(target).emit('message', saved);
+        io.to('admins').emit('message', saved);
+        reply({ ok: true, message: saved });
+      } catch (err) {
+        console.error('Chat message failed:', err.message);
+        reply({ ok: false, error: 'The message could not be sent. Try again.' });
+      }
+    });
+
+    socket.on('typing', ({ sessionId, typing } = {}) => {
+      if (socket.data.role === 'student') {
+        io.to('admins').emit('typing', { sessionId: socket.data.sessionId, typing: Boolean(typing), from: 'user' });
+      } else if (socket.data.role === 'admin' && typeof sessionId === 'string' && ANY_SESSION.test(sessionId)) {
+        io.to(sessionId).emit('typing', { sessionId, typing: Boolean(typing), from: 'admin' });
+      }
     });
 
     socket.on('disconnect', () => {
-      adminSockets.delete(socket.id);
-      for (const [sessionId, socketId] of activeSessions.entries()) {
-        if (socketId === socket.id) {
-          activeSessions.delete(sessionId);
-          break;
+      if (socket.data.role === 'admin') {
+        sendSupportStatus();
+      } else if (socket.data.role === 'student') {
+        const { sessionId } = socket.data;
+        const tabs = (studentTabs.get(sessionId) || 1) - 1;
+        if (tabs <= 0) {
+          studentTabs.delete(sessionId);
+          io.to('admins').emit('presence', { sessionId, online: false });
+        } else {
+          studentTabs.set(sessionId, tabs);
         }
       }
     });

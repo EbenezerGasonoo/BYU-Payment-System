@@ -1831,3 +1831,6 @@
   .students-table .row-actions { justify-content: flex-start; }
   .students-table td.bento-table-empty { grid-column: 1 / -1; text-align: center; }
 }
+
+/* Live chat card: the inbox draws its own frame */
+.bento-card-full.ac-host { padding: 0; border: 0; background: transparent; box-shadow: none; }
