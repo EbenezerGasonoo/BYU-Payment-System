@@ -385,6 +385,31 @@ function AdminDashboard() {
     }
   };
 
+  // Refunds are sent from the Hubtel or Paystack dashboard; these only record what happened
+  const handleRefundDue = async (requestId) => {
+    const reason = window.prompt('Why is this payment being refunded?');
+    if (!reason?.trim()) return;
+    try {
+      await adminAPI.markRefundDue(adminKey, requestId, reason.trim());
+      showToast('Refund recorded. Send the money, then mark it as sent.');
+      await loadDashboard();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to record the refund');
+    }
+  };
+
+  const handleRefunded = async (requestId) => {
+    const reference = window.prompt('Send the refund from Hubtel or Paystack first. Then enter its transaction ID:');
+    if (!reference?.trim()) return;
+    try {
+      await adminAPI.markRefunded(adminKey, requestId, reference.trim());
+      showToast('Refund marked as sent');
+      await loadDashboard();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to mark the refund as sent');
+    }
+  };
+
   const handleDeleteUser = async (userId) => {
     try {
       await adminAPI.deleteUser(adminKey, userId);
@@ -1128,6 +1153,13 @@ function AdminDashboard() {
                               </button>
                             )}
                             {r.status === 'declined' && <span className="text-muted font-semibold">✗ Declined</span>}
+                            {r.paymentStatus === 'paid' && (!r.refundStatus || r.refundStatus === 'none') && ['pending', 'expired', 'declined'].includes(r.status) && !r.needsManualClose && (
+                              <button onClick={() => handleRefundDue(r._id || r.id)} className="bento-action-btn amber">Refund</button>
+                            )}
+                            {r.refundStatus === 'due' && (
+                              <button onClick={() => handleRefunded(r._id || r.id)} className="bento-action-btn amber" title={r.refundReason || ''}>Mark refund sent</button>
+                            )}
+                            {r.refundStatus === 'refunded' && <span className="text-muted font-semibold">Refunded</span>}
                           </div>
                         </td>
                       </tr>

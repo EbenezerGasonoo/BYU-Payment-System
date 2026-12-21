@@ -63,6 +63,8 @@ function RequestPayment() {
           type: 'success',
           text: `${res.message || 'Payment verified.'} You can follow your request on the dashboard.`
         });
+        // Follow the request on its own page
+        if (res.data?.requestToken) navigate(`/track/${res.data.requestToken}`, { replace: true });
       })
       .catch((error) => {
         setMessage({
@@ -71,7 +73,7 @@ function RequestPayment() {
         });
       })
       .finally(() => setLoading(false));
-  }, [searchParams, setSearchParams]);
+  }, [searchParams, setSearchParams, navigate]);
 
   const fetchExchangeRate = async (currency = country.currency) => {
     setFetchingRate(true);

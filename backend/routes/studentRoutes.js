@@ -15,7 +15,8 @@ const paymentGatewayService = require('../utils/paymentGatewayService');
 const cardProviderService = require('../utils/cardProviderService');
 const cardIssuers = require('../utils/cardIssuers');
 const cardFloatService = require('../utils/cardFloatService');
-const africasTalkingService = require('../utils/africasTalkingService');
+const { notifyCardReady } = require('../utils/notifications');
+const { hasRefund } = require('../utils/refunds');
 const crypto = require('crypto');
 const {
   hashPassword,
@@ -753,6 +754,10 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
       studentEmail
     });
 
+    // After paying, Hubtel sends the student to this request's live status screen
+    const frontendUrl = process.env.FRONTEND_URL || req.get('origin') || 'https://byupay.vercel.app';
+    const returnUrl = `${frontendUrl.replace(/\/$/, '')}/track/${cardRequest.requestToken}`;
+
     // Initiate Hubtel Online Checkout
     const result = await initiatePayment(
       amount,
@@ -760,7 +765,8 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
       `BYU Virtual Card Payment - ${studentName || 'Student'}`,
       studentName || 'Student',
       studentEmail || '',
-      phoneNumber || ''
+      phoneNumber || '',
+      returnUrl
     );
 
     if (result.success) {
@@ -849,9 +855,11 @@ router.post('/hubtel-callback', async (req, res) => {
           where: { paymentReference: clientReference }
         });
 
-        if (cardRequest) {
-          // Only mark as failed if explicitly failed
-          if (code === '0001' || code === '01' || (callbackData?.status && callbackData.status.toLowerCase() === 'failed')) {
+        if (cardRequest && cardRequest.paymentStatus !== 'paid') {
+          // Only mark as failed if explicitly failed, and Hubtel does not say it was paid
+          if (await isConfirmedByHubtel(cardRequest)) {
+            console.warn('⚠️ Failure callback for a payment Hubtel reports as paid:', clientReference);
+          } else if (code === '0001' || code === '01' || (callbackData?.status && callbackData.status.toLowerCase() === 'failed')) {
             cardRequest.paymentStatus = 'failed';
             cardRequest.status = 'declined';
             await cardRequest.save();
@@ -1258,8 +1266,8 @@ async function settlePaystackPayment(cardRequest, reference) {
       cardRequest.status = 'paid';
     }
 
-    // Auto-issue virtual card if not already assigned
-    if (!cardIssued) {
+    // Auto-issue virtual card if not already assigned (never for a request being refunded)
+    if (!cardIssued && !hasRefund(cardRequest)) {
       const issuedCard = await cardProviderService.issueVirtualCard({
         studentName: cardRequest.student.name,
         amountUsd: cardRequest.amount,
@@ -1283,14 +1291,14 @@ async function settlePaystackPayment(cardRequest, reference) {
 
         // Dispatch transactional notifications
         notifyStudentCardAssigned(cardRequest.student, cardRequest).catch(() => {});
-        africasTalkingService.sendSmsNotification({
-          toPhone: cardRequest.student.phone,
-          message: `BYU Pathway: Your USD Virtual Card (${issuedCard.cardNumber.slice(-4)}) is active!`
-        }).catch(() => {});
+        notifyCardReady(cardRequest.student, cardRequest);
       }
     }
 
     await cardRequest.save();
+    if (hasRefund(cardRequest)) {
+      return { ok: true, status: 200, message: 'Payment verified. This request is being refunded.' };
+    }
     if (cardIssued && cardRequest.status === 'assigned') {
       await cardFloatService.safeDebitForCard(cardRequest);
     }

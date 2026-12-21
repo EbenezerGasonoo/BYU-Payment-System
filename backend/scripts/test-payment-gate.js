@@ -19,7 +19,7 @@ const debited = [];
 cardFloatService.safeDebitForCard = async (request) => { debited.push(request.id); };
 
 // In-memory card requests in place of the database
-const SqlCardRequest = require('../models/CardRequest');
+const { CardRequest } = require('../models');
 const rows = new Map();
 const makeRequest = (data) => {
   const row = {
@@ -35,7 +35,7 @@ const makeRequest = (data) => {
   rows.set(String(row.id), row);
   return row;
 };
-SqlCardRequest.findByPk = async (id) => rows.get(String(id)) || null;
+CardRequest.findByPk = async (id) => rows.get(String(id)) || null;
 
 const adminRoutes = require('../routes/adminRoutes');
 const app = express();

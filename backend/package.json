@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "test": "node test-server.js",
     "test:issuers": "node scripts/test-card-issuers.js",
+    "test:payments": "node --test scripts/test-payment-flow.js",
     "test:payment-gate": "node scripts/test-payment-gate.js"
   },
   "keywords": [
