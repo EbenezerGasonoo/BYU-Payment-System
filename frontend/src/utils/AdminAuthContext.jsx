@@ -1,8 +1,14 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { adminAPI } from '../api/api';
+import { isInstalledApp } from './installedApp';
 
 const AdminAuthContext = createContext(null);
 const STORAGE_KEY = 'adminKey';
+// The installed phone app keeps an emailed-code session (12 hours at most) across closes and reloads,
+// because phones clear sessionStorage when they close or reload an installed app.
+// The raw admin key is never kept this way.
+const APP_STORAGE_KEY = 'kp_admin_app_session';
+const keepInApp = (value) => isInstalledApp() && typeof value === 'string' && value.startsWith('kps.');
 
 // Sessions from an emailed code look like kps.<payload>.<signature>; the payload holds the expiry.
 // The server checks the signature; this only spots an expired session so we can sign out early.
@@ -23,18 +29,29 @@ export function AdminAuthProvider({ children }) {
 
   useEffect(() => {
     // Restore admin session from sessionStorage (clears on tab close)
-    const stored = sessionStorage.getItem(STORAGE_KEY);
+    let stored = sessionStorage.getItem(STORAGE_KEY);
+    if (!stored && isInstalledApp()) {
+      const kept = localStorage.getItem(APP_STORAGE_KEY);
+      if (kept && !sessionExpired(kept)) {
+        stored = kept;
+        sessionStorage.setItem(STORAGE_KEY, kept);
+      }
+    }
     if (stored && !sessionExpired(stored)) {
       setAdminKey(stored);
       setIsAdmin(true);
     } else if (stored) {
       sessionStorage.removeItem(STORAGE_KEY);
     }
+    // Drop a kept session that has expired, or one left behind outside the app
+    const kept = localStorage.getItem(APP_STORAGE_KEY);
+    if (kept && (sessionExpired(kept) || !isInstalledApp())) localStorage.removeItem(APP_STORAGE_KEY);
     setAdminLoading(false);
   }, []);
 
   const startSession = (value) => {
     sessionStorage.setItem(STORAGE_KEY, value);
+    if (keepInApp(value)) localStorage.setItem(APP_STORAGE_KEY, value);
     setAdminKey(value);
     setIsAdmin(true);
   };
@@ -59,6 +76,7 @@ export function AdminAuthProvider({ children }) {
 
   const adminLogout = () => {
     sessionStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(APP_STORAGE_KEY);
     setAdminKey('');
     setIsAdmin(false);
   };

@@ -7,6 +7,7 @@ import {
   IconAlert, IconArrowLeft, IconArrowRight, IconCard, IconChat, IconCheckCircle, IconEye, IconEyeOff, IconGlobe,
   IconKey, IconMail, IconRefresh, IconShield
 } from '../components/AdminIcons';
+import { isInstalledApp } from '../utils/installedApp';
 import './AdminLogin.css';
 
 const POINTS = [
@@ -17,13 +18,30 @@ const POINTS = [
 
 const errorText = (err, fallback) => err?.response?.data?.message || fallback;
 
+// Remember that a code was emailed (the address only, for 10 minutes), so the code step survives
+// the phone reloading the app while the admin copies the code from their email
+const PENDING_KEY = 'kp_admin_code_pending';
+const PENDING_MS = 10 * 60 * 1000;
+function readPending() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    if (p && typeof p.email === 'string' && Date.now() - p.at < PENDING_MS) return p;
+  } catch { /* ignore */ }
+  localStorage.removeItem(PENDING_KEY);
+  return null;
+}
+const savePending = (email) => localStorage.setItem(PENDING_KEY, JSON.stringify({ email, at: Date.now() }));
+const clearPending = () => localStorage.removeItem(PENDING_KEY);
+
 export default function AdminLogin() {
   const { adminLogin, adminLoginWithSession } = useAdminAuth();
   const navigate = useNavigate();
 
   // Which ways to sign in the server offers. The key always works.
   const [emailEnabled, setEmailEnabled] = useState(false);
-  const [mode, setMode] = useState('key');
+  const [pending] = useState(readPending);
+  const inApp = isInstalledApp();
+  const [mode, setMode] = useState(pending ? 'email' : 'key');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -32,9 +50,9 @@ export default function AdminLogin() {
   const [show, setShow] = useState(false);
 
   // Email code
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(pending?.email || '');
   const [code, setCode] = useState('');
-  const [codeSent, setCodeSent] = useState(false);
+  const [codeSent, setCodeSent] = useState(Boolean(pending));
   const [resendIn, setResendIn] = useState(0);
 
   useEffect(() => {
@@ -72,6 +90,7 @@ export default function AdminLogin() {
     try {
       const res = await adminAuthAPI.requestCode(email.trim());
       setCodeSent(true);
+      savePending(email.trim());
       setCode('');
       setResendIn(res.resendAfter || 60);
     } catch (err) {
@@ -89,6 +108,7 @@ export default function AdminLogin() {
     try {
       const res = await adminAuthAPI.verifyCode(email.trim(), code);
       adminLoginWithSession(res.token);
+      clearPending();
       navigate('/admin', { replace: true });
     } catch (err) {
       setError(errorText(err, 'That code did not work. Try again.'));
@@ -96,7 +116,7 @@ export default function AdminLogin() {
     }
   };
 
-  const changeEmail = () => { setCodeSent(false); setCode(''); setError(''); };
+  const changeEmail = () => { clearPending(); setCodeSent(false); setCode(''); setError(''); };
 
   const errorBox = error && (
     <div className="al-error" role="alert"><IconAlert size={18} /><span>{error}</span></div>
@@ -106,7 +126,9 @@ export default function AdminLogin() {
     <div className="al-page">
       <aside className="al-panel">
         <Cowrie className="al-panel__shell" shell={BRAND.mango} slit="#08382a" />
-        <Link to="/" className="al-panel__logo" aria-label="Knektpay home"><Wordmark variant="light" ground="#08382a" /></Link>
+        {inApp
+          ? <span className="al-panel__logo"><Wordmark variant="light" ground="#08382a" /></span>
+          : <Link to="/" className="al-panel__logo" aria-label="Knektpay home"><Wordmark variant="light" ground="#08382a" /></Link>}
         <div className="al-panel__copy">
           <span className="al-eyebrow">Admin</span>
           <h2>Run Knektpay from one place.</h2>
@@ -219,7 +241,7 @@ export default function AdminLogin() {
           )}
 
           <p className="al-note">For Knektpay staff only. Never share a key or code in chat.</p>
-          <Link to="/" className="al-back">Back to the student site</Link>
+          {!inApp && <Link to="/" className="al-back">Back to the student site</Link>}
         </div>
       </main>
     </div>
