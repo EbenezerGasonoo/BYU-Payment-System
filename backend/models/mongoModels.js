@@ -110,7 +110,11 @@ const chatMessageSchema = new mongoose.Schema({
   sender:    { type: String, enum: ['user', 'student', 'admin'], default: 'user' },
   message:   { type: String, required: true },
   byuId:     { type: String, default: null },
+  senderName:  { type: String, default: null },
+  // Set on students' messages: false until an admin opens the conversation. Older messages have no value.
+  readByAdmin: { type: Boolean },
 }, { timestamps: true, collection: 'chatmessages' });
+chatMessageSchema.index({ sessionId: 1, createdAt: -1 });
 
 // ── FloatEntry (Mongoose / MongoDB) ──────────────────────────────
 // One line of a country's USD card float: positive top-ups, negative card debits

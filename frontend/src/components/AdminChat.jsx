@@ -1,355 +1,401 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { getSocketUrl } from '../utils/socketUrl';
+import { IconAlert, IconArrowLeft, IconChat, IconSearch, IconSend, IconUsers } from './AdminIcons';
 import './AdminChat.css';
 
-function AdminChat({ adminKey }) {
-  const [socket, setSocket] = useState(null);
-  const [activeSessions, setActiveSessions] = useState([]);
-  const [selectedSession, setSelectedSession] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [inputMessage, setInputMessage] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
+const SAVED_REPLIES = [
+  'Thanks for reaching out. Let me check that for you now.',
+  'We have received your payment. Your card is being prepared and you will get an email when it is ready.',
+  'Could you send your BYU ID so I can find your request?',
+  'Your card details are on your dashboard under My cards.',
+  'Is there anything else I can help you with?'
+];
+
+const initials = (name) => String(name || 'Guest').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+function shortTime(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+
+function dayLabel(iso) {
+  const d = new Date(iso);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 660;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch {
+    // Sound is a nice-to-have
+  }
+}
+
+/**
+ * Admin inbox for live chat.
+ * Stays mounted while the admin is on other tabs, so new messages still ring and count.
+ * active: the Live chat tab is showing. onUnreadChange(total): for the sidebar badge.
+ */
+export default function AdminChat({ adminKey, active = true, onUnreadChange, onOpenStudent }) {
   const [connected, setConnected] = useState(false);
-  const [unreadCounts, setUnreadCounts] = useState({});
-  
-  const messagesEndRef = useRef(null);
-  const typingTimeoutRef = useRef(null);
+  const [error, setError] = useState('');
+  const [conversations, setConversations] = useState([]);
+  const [online, setOnline] = useState(() => new Set());
+  const [typing, setTyping] = useState({});
+  const [selectedId, setSelectedId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [loadingThread, setLoadingThread] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const socketRef = useRef(null);
+  const selectedRef = useRef(null);
+  const activeRef = useRef(active);
+  const threadRef = useRef(null);
+  const inputRef = useRef(null);
+  const typingTimers = useRef({});
+  const myTypingTimer = useRef(null);
+  const myTypingSent = useRef(false);
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  selectedRef.current = selectedId;
+  activeRef.current = active;
 
-  useEffect(() => {
-    const newSocket = io(getSocketUrl(), {
-      transports: ['websocket', 'polling']
-    });
-
-    newSocket.on('connect', () => {
-      console.log('✅ Admin connected to chat server');
-      setConnected(true);
-      
-      // Join as admin
-      newSocket.emit('join-chat', { 
-        sessionId: 'admin-all', 
-        userName: 'Admin', 
-        isAdmin: true, 
-        adminKey 
-      });
-
-      // Request active chats
-      newSocket.emit('get-active-chats');
-    });
-
-    newSocket.on('disconnect', () => {
-      console.log('❌ Admin disconnected from chat server');
-      setConnected(false);
-    });
-
-    newSocket.on('new-chat-session', ({ sessionId, userName }) => {
-      console.log('🆕 New chat session:', sessionId, userName);
-      setActiveSessions(prev => {
-        if (!prev.find(s => s.sessionId === sessionId)) {
-          return [...prev, { sessionId, userName }];
-        }
-        return prev;
-      });
-      
-      // Increment unread count
-      setUnreadCounts(prev => ({
-        ...prev,
-        [sessionId]: (prev[sessionId] || 0) + 1
-      }));
-
-      // Play notification sound
-      playNotificationSound();
-    });
-
-    newSocket.on('new-user-message', ({ sessionId, senderName, message }) => {
-      console.log('💬 New message from user:', sessionId);
-      
-      // If not viewing this session, increment unread
-      if (selectedSession?.sessionId !== sessionId) {
-        setUnreadCounts(prev => ({
-          ...prev,
-          [sessionId]: (prev[sessionId] || 0) + 1
-        }));
-        playNotificationSound();
-      } else {
-        // If viewing, add to messages
-        setMessages(prev => [...prev, message]);
+  const openConversation = useCallback((sessionId) => {
+    const socket = socketRef.current;
+    setSelectedId(sessionId);
+    setMessages([]);
+    setSendError('');
+    if (!socket || !sessionId) return;
+    setLoadingThread(true);
+    socket.timeout(10000).emit('admin:open', { sessionId }, (err, res) => {
+      if (selectedRef.current !== sessionId) return;
+      setLoadingThread(false);
+      if (err || !res?.ok) {
+        setSendError(res?.error || 'This conversation could not be loaded.');
+        return;
       }
+      setMessages(res.messages || []);
     });
-
-    newSocket.on('active-chats', (sessions) => {
-      console.log('📋 Active chats:', sessions);
-      // Convert to session objects
-      const sessionObjects = sessions.map(sessionId => ({
-        sessionId,
-        userName: sessionId.split('-')[0] || 'User'
-      }));
-      setActiveSessions(sessionObjects);
-    });
-
-    newSocket.on('previous-messages', (msgs) => {
-      setMessages(msgs);
-    });
-
-    newSocket.on('new-message', (msg) => {
-      setMessages(prev => [...prev, msg]);
-    });
-
-    newSocket.on('user-typing', ({ userName, isTyping: typing }) => {
-      setIsTyping(typing);
-      if (typing) {
-        setTimeout(() => setIsTyping(false), 3000);
-      }
-    });
-
-    setSocket(newSocket);
-
-    return () => {
-      newSocket.disconnect();
-    };
+    setConversations((prev) => prev.map((c) => (c.sessionId === sessionId ? { ...c, unread: 0 } : c)));
   }, []);
 
-  const playNotificationSound = () => {
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.value = 800;
-    oscillator.type = 'sine';
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
+  useEffect(() => {
+    if (!adminKey) return undefined;
+    const socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
+    socketRef.current = socket;
+
+    socket.on('connect', () => {
+      setConnected(true);
+      setError('');
+      socket.emit('admin:join', { adminKey });
+      if (selectedRef.current) openConversation(selectedRef.current);
+    });
+    socket.on('disconnect', () => setConnected(false));
+    socket.on('chat-error', (msg) => setError(String(msg)));
+
+    socket.on('conversations', ({ items = [], online: onlineIds = [] }) => {
+      setConversations(items);
+      setOnline(new Set(onlineIds));
+    });
+
+    socket.on('presence', ({ sessionId, online: isOnline }) => {
+      setOnline((prev) => {
+        const next = new Set(prev);
+        if (isOnline) next.add(sessionId); else next.delete(sessionId);
+        return next;
+      });
+    });
+
+    socket.on('conversation-read', ({ sessionId }) => {
+      setConversations((prev) => prev.map((c) => (c.sessionId === sessionId ? { ...c, unread: 0 } : c)));
+    });
+
+    socket.on('typing', ({ sessionId, typing: isTyping, from }) => {
+      if (from !== 'user') return;
+      clearTimeout(typingTimers.current[sessionId]);
+      setTyping((prev) => ({ ...prev, [sessionId]: isTyping }));
+      if (isTyping) {
+        typingTimers.current[sessionId] = setTimeout(() => setTyping((prev) => ({ ...prev, [sessionId]: false })), 5000);
+      }
+    });
+
+    socket.on('message', (msg) => {
+      const viewing = selectedRef.current === msg.sessionId && activeRef.current && !document.hidden;
+      if (selectedRef.current === msg.sessionId) {
+        setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+      }
+      if (msg.sender === 'user') {
+        setTyping((prev) => ({ ...prev, [msg.sessionId]: false }));
+        if (viewing) socket.emit('admin:read', { sessionId: msg.sessionId });
+        else beep();
+      }
+      setConversations((prev) => {
+        const existing = prev.find((c) => c.sessionId === msg.sessionId);
+        const updated = {
+          sessionId: msg.sessionId,
+          name: (msg.sender === 'user' && msg.senderName) || existing?.name || null,
+          byuId: (msg.sender === 'user' && msg.byuId) || existing?.byuId || null,
+          lastMessage: msg.message,
+          lastSender: msg.sender,
+          lastAt: msg.createdAt,
+          startedAt: existing?.startedAt || msg.createdAt,
+          unread: msg.sender === 'user' && !viewing ? (existing?.unread || 0) + 1 : (existing?.unread || 0)
+        };
+        return [updated, ...prev.filter((c) => c.sessionId !== msg.sessionId)];
+      });
+    });
+
+    return () => {
+      Object.values(typingTimers.current).forEach(clearTimeout);
+      socket.disconnect();
+      socketRef.current = null;
+    };
+  }, [adminKey, openConversation]);
+
+  const totalUnread = useMemo(() => conversations.reduce((sum, c) => sum + (c.unread || 0), 0), [conversations]);
+  useEffect(() => { onUnreadChange?.(totalUnread); }, [totalUnread, onUnreadChange]);
+
+  // Coming back to the tab with the conversation open counts as reading it
+  useEffect(() => {
+    const sid = selectedRef.current;
+    if (!active || !sid) return;
+    const convo = conversations.find((c) => c.sessionId === sid);
+    if (convo?.unread) {
+      socketRef.current?.emit('admin:read', { sessionId: sid });
+      setConversations((prev) => prev.map((c) => (c.sessionId === sid ? { ...c, unread: 0 } : c)));
+    }
+  }, [active, conversations]);
+
+  useLayoutEffect(() => {
+    const el = threadRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, typing, selectedId, active]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return conversations.filter((c) => {
+      if (filter === 'unread' && !c.unread) return false;
+      if (filter === 'online' && !online.has(c.sessionId)) return false;
+      if (!q) return true;
+      return [c.name, c.byuId, c.lastMessage].some((v) => String(v || '').toLowerCase().includes(q));
+    });
+  }, [conversations, filter, query, online]);
+
+  const selected = conversations.find((c) => c.sessionId === selectedId) || (selectedId ? { sessionId: selectedId } : null);
+
+  const stopTyping = useCallback(() => {
+    clearTimeout(myTypingTimer.current);
+    if (myTypingSent.current && selectedRef.current) {
+      socketRef.current?.emit('typing', { sessionId: selectedRef.current, typing: false });
+    }
+    myTypingSent.current = false;
+  }, []);
+
+  const send = (text) => {
+    const message = String(text || '').trim();
+    const socket = socketRef.current;
+    if (!message || !socket || !selectedId || sending) return;
+    setSending(true);
+    setSendError('');
+    stopTyping();
+    socket.timeout(10000).emit('message', { sessionId: selectedId, text: message }, (err, res) => {
+      setSending(false);
+      if (err || !res?.ok) {
+        setSendError(res?.error || 'The message could not be sent. Try again.');
+        setDraft((d) => d || message);
+      }
+    });
+    setDraft('');
+    inputRef.current?.focus();
   };
 
-  const selectSession = (session) => {
-    setSelectedSession(session);
-    setMessages([]);
-    
-    // Clear unread count
-    setUnreadCounts(prev => ({
-      ...prev,
-      [session.sessionId]: 0
-    }));
-    
-    // Join this specific session
-    if (socket) {
-      socket.emit('join-chat', {
-        sessionId: session.sessionId,
-        userName: 'Admin',
-        isAdmin: true,
-        adminKey
-      });
+  const onDraftChange = (e) => {
+    setDraft(e.target.value);
+    if (!selectedId) return;
+    if (!myTypingSent.current) {
+      socketRef.current?.emit('typing', { sessionId: selectedId, typing: true });
+      myTypingSent.current = true;
+    }
+    clearTimeout(myTypingTimer.current);
+    myTypingTimer.current = setTimeout(stopTyping, 1500);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send(draft);
     }
   };
 
-  const handleSendMessage = (e) => {
-    e.preventDefault();
-    
-    if (!inputMessage.trim() || !socket || !selectedSession) return;
-
-    socket.emit('send-message', {
-      sessionId: selectedSession.sessionId,
-      sender: 'admin',
-      senderName: 'Admin',
-      message: inputMessage.trim()
-    });
-
-    setInputMessage('');
-    
-    // Stop typing indicator
-    socket.emit('typing', { 
-      sessionId: selectedSession.sessionId, 
-      userName: 'Admin', 
-      isTyping: false 
-    });
-  };
-
-  const handleTyping = (e) => {
-    setInputMessage(e.target.value);
-
-    if (!socket || !selectedSession) return;
-
-    // Send typing indicator
-    if (!typingTimeoutRef.current) {
-      socket.emit('typing', { 
-        sessionId: selectedSession.sessionId, 
-        userName: 'Admin', 
-        isTyping: true 
-      });
-    }
-
-    clearTimeout(typingTimeoutRef.current);
-    typingTimeoutRef.current = setTimeout(() => {
-      socket.emit('typing', { 
-        sessionId: selectedSession.sessionId, 
-        userName: 'Admin', 
-        isTyping: false 
-      });
-      typingTimeoutRef.current = null;
-    }, 1000);
-  };
-
-  const sendQuickReply = (message) => {
-    if (!socket || !selectedSession) return;
-
-    socket.emit('send-message', {
-      sessionId: selectedSession.sessionId,
-      sender: 'admin',
-      senderName: 'Admin',
-      message: message
-    });
-  };
+  const selectedOnline = selected && online.has(selected.sessionId);
 
   return (
-    <div className="admin-chat-container">
-      <div className="admin-chat-header">
-        <h2>💬 Live Support</h2>
-        <span className={`admin-chat-status ${connected ? 'online' : 'offline'}`}>
-          <span className="status-dot"></span>
-          {connected ? 'Online' : 'Connecting...'}
-        </span>
-      </div>
+    <div className={`ac ${selectedId ? 'ac--thread-open' : ''}`}>
+      {/* Inbox */}
+      <aside className="ac-inbox" aria-label="Conversations">
+        <div className="ac-inbox__head">
+          <div className="ac-inbox__title">
+            <h2>Conversations</h2>
+            <span className={`ac-conn ${connected ? 'is-on' : ''}`}>{connected ? 'Connected' : 'Connecting…'}</span>
+          </div>
+          <label className="ac-search">
+            <IconSearch size={16} />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, BYU ID or message" aria-label="Search conversations" />
+          </label>
+          <div className="ac-filters" role="tablist" aria-label="Filter conversations">
+            {[['all', 'All'], ['unread', `Unread${totalUnread ? ` (${totalUnread})` : ''}`], ['online', 'On the site']].map(([key, label]) => (
+              <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? 'is-active' : ''} onClick={() => setFilter(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      <div className="admin-chat-layout">
-        {/* Sessions List */}
-        <div className="admin-chat-sessions">
-          <h3>Active Chats ({activeSessions.length})</h3>
-          {activeSessions.length === 0 ? (
-            <div className="no-sessions">
-              <p>No active chats</p>
-              <small>Students will appear here when they start a chat</small>
+        {error && <p className="ac-error"><IconAlert size={16} /> {error}</p>}
+
+        <ul className="ac-list">
+          {visible.length === 0 ? (
+            <li className="ac-list__empty">
+              {conversations.length === 0 ? 'No conversations yet. When a student writes, it shows up here.' : 'Nothing matches.'}
+            </li>
+          ) : visible.map((c) => (
+            <li key={c.sessionId}>
+              <button
+                type="button"
+                className={`ac-item ${c.sessionId === selectedId ? 'is-selected' : ''} ${c.unread ? 'is-unread' : ''}`}
+                onClick={() => openConversation(c.sessionId)}
+              >
+                <span className="ac-avatar">
+                  {initials(c.name)}
+                  {online.has(c.sessionId) && <span className="ac-avatar__dot" title="On the site now" />}
+                </span>
+                <span className="ac-item__main">
+                  <span className="ac-item__row">
+                    <span className="ac-item__name">{c.name || 'Guest'}</span>
+                    <time className="ac-item__time" dateTime={c.lastAt}>{c.lastAt ? shortTime(c.lastAt) : ''}</time>
+                  </span>
+                  <span className="ac-item__row">
+                    <span className="ac-item__preview">
+                      {typing[c.sessionId] ? <em>Typing…</em> : <>{c.lastSender === 'admin' && 'You: '}{c.lastMessage}</>}
+                    </span>
+                    {c.unread > 0 && <span className="ac-item__badge">{c.unread}</span>}
+                  </span>
+                  {c.byuId && <span className="ac-item__id">BYU ID {c.byuId}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      {/* Thread */}
+      <section className="ac-thread" aria-label="Conversation">
+        {!selected ? (
+          <div className="ac-thread__empty">
+            <span className="ac-thread__empty-icon"><IconChat size={28} /></span>
+            <h3>Pick a conversation</h3>
+            <p>Students who write from the site appear on the left, newest first. Unanswered ones are marked in mango.</p>
+          </div>
+        ) : (
+          <>
+            <header className="ac-thread__head">
+              <button type="button" className="ac-back" onClick={() => setSelectedId(null)} aria-label="Back to conversations">
+                <IconArrowLeft size={18} />
+              </button>
+              <span className="ac-avatar ac-avatar--lg">
+                {initials(selected.name)}
+                {selectedOnline && <span className="ac-avatar__dot" />}
+              </span>
+              <div className="ac-thread__who">
+                <h3>{selected.name || 'Guest'}</h3>
+                <p>
+                  {selectedOnline ? <span className="ac-live">On the site now</span> : 'Not on the site. They will see your reply next time they open the chat.'}
+                </p>
+              </div>
+              {selected.byuId && onOpenStudent && (
+                <button type="button" className="ac-ghost-btn" onClick={() => onOpenStudent(selected.byuId)}>
+                  <IconUsers size={16} /> BYU ID {selected.byuId}
+                </button>
+              )}
+            </header>
+
+            <div className="ac-thread__body" ref={threadRef}>
+              {loadingThread && <p className="ac-thread__note">Loading…</p>}
+              <ol className="ac-msgs">
+                {messages.map((m, i) => {
+                  const prev = messages[i - 1];
+                  const newDay = !prev || new Date(prev.createdAt).toDateString() !== new Date(m.createdAt).toDateString();
+                  const mine = m.sender === 'admin';
+                  return (
+                    <li key={m.id || i} className="ac-msgs__item">
+                      {newDay && <div className="ac-day"><span>{dayLabel(m.createdAt)}</span></div>}
+                      <div className={`ac-msg ${mine ? 'ac-msg--mine' : ''}`}>
+                        <div className="ac-msg__bubble">{m.message}</div>
+                        <time className="ac-msg__time" dateTime={m.createdAt}>
+                          {new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                        </time>
+                      </div>
+                    </li>
+                  );
+                })}
+                {typing[selected.sessionId] && (
+                  <li className="ac-msgs__item">
+                    <div className="ac-msg"><div className="ac-msg__bubble ac-typing" aria-label="Student is typing"><span /><span /><span /></div></div>
+                  </li>
+                )}
+              </ol>
             </div>
-          ) : (
-            <div className="sessions-list">
-              {activeSessions.map((session) => (
-                <div
-                  key={session.sessionId}
-                  className={`session-item ${selectedSession?.sessionId === session.sessionId ? 'active' : ''}`}
-                  onClick={() => selectSession(session)}
-                >
-                  <div className="session-avatar">👤</div>
-                  <div className="session-info">
-                    <div className="session-name">{session.userName}</div>
-                    <div className="session-id">{session.sessionId}</div>
-                  </div>
-                  {unreadCounts[session.sessionId] > 0 && (
-                    <span className="session-unread">{unreadCounts[session.sessionId]}</span>
-                  )}
-                </div>
+
+            <div className="ac-saved" aria-label="Saved replies">
+              {SAVED_REPLIES.map((r) => (
+                <button key={r} type="button" onClick={() => { setDraft(r); inputRef.current?.focus(); }} title={r}>{r}</button>
               ))}
             </div>
-          )}
-        </div>
 
-        {/* Chat Window */}
-        <div className="admin-chat-window">
-          {selectedSession ? (
-            <>
-              <div className="chat-window-header">
-                <div className="chat-user-info">
-                  <div className="chat-avatar">👤</div>
-                  <div>
-                    <div className="chat-user-name">{selectedSession.userName}</div>
-                    <div className="chat-session-id">{selectedSession.sessionId}</div>
-                  </div>
-                </div>
-              </div>
+            {sendError && <p className="ac-error ac-error--send"><IconAlert size={16} /> {sendError}</p>}
 
-              <div className="admin-chat-messages">
-                {messages.length === 0 ? (
-                  <div className="no-messages">
-                    <p>No messages yet</p>
-                    <small>Start the conversation</small>
-                  </div>
-                ) : (
-                  messages.map((msg, index) => (
-                    <div 
-                      key={msg._id || index} 
-                      className={`chat-message ${msg.sender === 'admin' ? 'admin-message' : 'user-message'}`}
-                    >
-                      <div className="message-bubble">
-                        <div className="message-sender">{msg.senderName}</div>
-                        <div className="message-text">{msg.message}</div>
-                        <div className="message-time">
-                          {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-                
-                {isTyping && (
-                  <div className="chat-message user-message">
-                    <div className="message-bubble typing-indicator">
-                      <span></span>
-                      <span></span>
-                      <span></span>
-                    </div>
-                  </div>
-                )}
-                
-                <div ref={messagesEndRef} />
-              </div>
-
-              <div className="admin-quick-replies">
-                <button onClick={() => sendQuickReply('Hello! How can I help you today?')}>
-                  👋 Greeting
-                </button>
-                <button onClick={() => sendQuickReply('I\'m checking your payment status now...')}>
-                  💳 Checking Payment
-                </button>
-                <button onClick={() => sendQuickReply('Your card will be assigned within 24 hours.')}>
-                  ⏰ 24hr Response
-                </button>
-                <button onClick={() => sendQuickReply('Thank you for contacting us!')}>
-                  ✅ Thank You
-                </button>
-              </div>
-
-              <form className="admin-chat-input-form" onSubmit={handleSendMessage}>
-                <input
-                  type="text"
-                  className="admin-chat-input"
-                  value={inputMessage}
-                  onChange={handleTyping}
-                  placeholder="Type your message..."
-                  disabled={!connected}
-                />
-                <button 
-                  type="submit" 
-                  className="admin-chat-send-btn"
-                  disabled={!connected || !inputMessage.trim()}
-                >
-                  <span className="send-icon">➤</span>
-                </button>
-              </form>
-            </>
-          ) : (
-            <div className="no-session-selected">
-              <div className="empty-state-icon">💬</div>
-              <h3>Select a chat to start</h3>
-              <p>Choose a student from the list to view and respond to their messages</p>
-            </div>
-          )}
-        </div>
-      </div>
+            <form className="ac-composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={draft}
+                onChange={onDraftChange}
+                onKeyDown={onKeyDown}
+                onBlur={stopTyping}
+                placeholder={connected ? 'Write a reply. Enter sends, Shift+Enter adds a line.' : 'Connecting…'}
+                maxLength={2000}
+                aria-label="Reply"
+              />
+              <button type="submit" className="ac-send" disabled={!connected || sending || !draft.trim()}>
+                <IconSend size={17} /> Send
+              </button>
+            </form>
+          </>
+        )}
+      </section>
     </div>
   );
 }
-
-export default AdminChat;
-

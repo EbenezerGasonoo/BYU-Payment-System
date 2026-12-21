@@ -1,256 +1,283 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { getSocketUrl } from '../utils/socketUrl';
+import { STUDENT_TOKEN_KEY } from '../api/api';
+import { useAuth } from '../utils/AuthContext';
+import { IconChat, IconChevronDown, IconClose, IconSend } from './AdminIcons';
+import './LiveChat.css';
 
-function LiveChat() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
-  const [inputMessage, setInputMessage] = useState('');
-  const [userName, setUserName] = useState('');
-  const [sessionId] = useState(() => `session-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`);
+// One conversation per browser. The long random id is what lets this browser read its own chat.
+const SESSION_KEY = 'kp_chat_session';
+const NAME_KEY = 'kp_chat_name';
+const TOPICS = ['How do I pay my fees?', 'When will I get my card?', 'I paid but have no card yet', 'How do refunds work?'];
+
+const newSessionId = () => {
+  const uuid = window.crypto?.randomUUID?.()
+    || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+  return `chat_${uuid}`;
+};
+
+const timeLabel = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 740;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+  } catch {
+    // Sound is a nice-to-have
+  }
+}
+
+export default function LiveChat() {
+  const { user } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [sessionId, setSessionId] = useState(() => localStorage.getItem(SESSION_KEY));
   const [connected, setConnected] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
-  
+  const [supportOnline, setSupportOnline] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
+  const [signedInName, setSignedInName] = useState(null);
+  const [supportTyping, setSupportTyping] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+
   const socketRef = useRef(null);
-  const messagesEndRef = useRef(null);
-  const typingTimeoutRef = useRef(null);
+  const openRef = useRef(open);
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
+  const typingTimer = useRef(null);
+  const typingSent = useRef(false);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  openRef.current = open;
+
+  // Start a conversation the first time the chat is opened; reconnect to it on later visits
+  useEffect(() => {
+    if (open && !sessionId) {
+      const id = newSessionId();
+      localStorage.setItem(SESSION_KEY, id);
+      setSessionId(id);
+    }
+  }, [open, sessionId]);
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  useEffect(() => {
-    // Get user name from localStorage or generate
-    const savedName = localStorage.getItem('userByuId') || 
-                       localStorage.getItem('userName') || 
-                       `Student-${Math.floor(Math.random() * 1000)}`;
-    setUserName(savedName);
-
-    // Initialize socket connection
-    const socket = io(getSocketUrl(), {
-      transports: ['websocket', 'polling']
-    });
-
+    if (!sessionId) return undefined;
+    const socket = io(getSocketUrl(), { transports: ['websocket', 'polling'] });
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      console.log('✅ Connected to chat server');
       setConnected(true);
-      socket.emit('join-chat', { sessionId, userName: savedName, isAdmin: false });
+      socket.emit('student:join', {
+        sessionId,
+        name: localStorage.getItem(NAME_KEY) || '',
+        token: localStorage.getItem(STUDENT_TOKEN_KEY) || undefined
+      });
     });
-
-    socket.on('disconnect', () => {
-      console.log('❌ Disconnected from chat server');
-      setConnected(false);
-    });
-
-    socket.on('previous-messages', (msgs) => {
-      setMessages(msgs);
-    });
-
-    socket.on('new-message', (msg) => {
-      setMessages(prev => [...prev, msg]);
-      
-      // Play sound for new messages
-      if (msg.sender === 'admin' && !isOpen) {
-        setUnreadCount(prev => prev + 1);
-        playNotificationSound();
+    socket.on('disconnect', () => setConnected(false));
+    socket.on('joined', ({ signedIn, name: serverName }) => setSignedInName(signedIn ? serverName : null));
+    socket.on('support-status', ({ online }) => setSupportOnline(Boolean(online)));
+    socket.on('history', (list) => setMessages(Array.isArray(list) ? list : []));
+    socket.on('message', (msg) => {
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+      if (msg.sender === 'admin') {
+        setSupportTyping(false);
+        if (!openRef.current || document.hidden) {
+          setUnread((n) => n + 1);
+          beep();
+        }
       }
     });
+    socket.on('typing', ({ from, typing }) => { if (from === 'admin') setSupportTyping(Boolean(typing)); });
+    socket.on('chat-error', (msg) => setError(String(msg)));
 
-    socket.on('user-typing', ({ userName: typingUser, isTyping: typing }) => {
-      setIsTyping(typing);
-      if (typing) {
-        setTimeout(() => setIsTyping(false), 3000);
-      }
-    });
+    return () => { socket.disconnect(); socketRef.current = null; };
+  }, [sessionId]);
 
-    socket.on('message-error', (error) => {
-      console.error('Message error:', error);
-    });
+  // A student who signs in mid-visit: reconnect so support sees their name and BYU ID
+  useEffect(() => {
+    const socket = socketRef.current;
+    if (socket?.connected && user) socket.disconnect().connect();
+  }, [user]);
 
-    return () => {
-      socket.disconnect();
-    };
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, supportTyping, open]);
+
+  useEffect(() => {
+    if (open) {
+      setUnread(0);
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const stopTyping = useCallback(() => {
+    clearTimeout(typingTimer.current);
+    if (typingSent.current) socketRef.current?.emit('typing', { typing: false });
+    typingSent.current = false;
   }, []);
 
-  const playNotificationSound = () => {
-    // Simple beep sound
-    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    oscillator.frequency.value = 800;
-    oscillator.type = 'sine';
-    
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
-  };
-
-  const handleSendMessage = (e) => {
-    e.preventDefault();
-    
-    if (!inputMessage.trim() || !connected) return;
-
-    socketRef.current.emit('send-message', {
-      sessionId,
-      sender: 'user',
-      senderName: userName,
-      message: inputMessage.trim()
+  const send = (text) => {
+    const message = String(text || '').trim();
+    const socket = socketRef.current;
+    if (!message || !socket || !connected || sending) return;
+    setSending(true);
+    setError('');
+    stopTyping();
+    socket.timeout(10000).emit('message', { text: message }, (timeoutErr, res) => {
+      setSending(false);
+      if (timeoutErr || !res?.ok) {
+        setError(res?.error || 'The message could not be sent. Check your connection and try again.');
+        setDraft((d) => d || message);
+        return;
+      }
+      setMessages((prev) => (prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]));
     });
-
-    setInputMessage('');
-    
-    // Stop typing indicator
-    socketRef.current.emit('typing', { sessionId, userName, isTyping: false });
+    setDraft('');
   };
 
-  const handleTyping = (e) => {
-    setInputMessage(e.target.value);
-
-    // Send typing indicator
-    if (!typingTimeoutRef.current) {
-      socketRef.current.emit('typing', { sessionId, userName, isTyping: true });
+  const onDraftChange = (e) => {
+    setDraft(e.target.value);
+    if (!typingSent.current) {
+      socketRef.current?.emit('typing', { typing: true });
+      typingSent.current = true;
     }
-
-    clearTimeout(typingTimeoutRef.current);
-    typingTimeoutRef.current = setTimeout(() => {
-      socketRef.current.emit('typing', { sessionId, userName, isTyping: false });
-      typingTimeoutRef.current = null;
-    }, 1000);
+    clearTimeout(typingTimer.current);
+    typingTimer.current = setTimeout(stopTyping, 1500);
   };
 
-  const toggleChat = () => {
-    setIsOpen(!isOpen);
-    if (!isOpen) {
-      setUnreadCount(0);
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      send(draft);
     }
   };
+
+  const saveName = (value) => {
+    const clean = value.trim().slice(0, 60);
+    setName(clean);
+    if (clean) localStorage.setItem(NAME_KEY, clean); else localStorage.removeItem(NAME_KEY);
+    socketRef.current?.emit('student:set-name', { name: clean });
+  };
+
+  const displayName = signedInName || user?.name || name;
+  const firstName = displayName ? displayName.split(' ')[0] : '';
+  const askName = !signedInName && !user && messages.length === 0;
+
+  let status;
+  if (!connected) status = { tone: 'wait', text: 'Connecting…' };
+  else if (supportOnline) status = { tone: 'on', text: 'Online now. We usually reply in a few minutes.' };
+  else status = { tone: 'away', text: "We're away. Leave a message and we'll reply here." };
 
   return (
-    <>
-      {/* Chat Button */}
-      <button className="chat-button" onClick={toggleChat} title="Live Chat Support">
-        <span className="chat-icon">💬</span>
-        {unreadCount > 0 && (
-          <span className="chat-badge">{unreadCount}</span>
-        )}
-      </button>
-
-      {/* Chat Window */}
-      {isOpen && (
-        <div className="chat-window">
-          {/* Chat Header */}
-          <div className="chat-header">
-            <div className="chat-header-info">
-              <h3>Live Support</h3>
-              <span className={`chat-status ${connected ? 'online' : 'offline'}`}>
-                <span className="status-dot"></span>
-                {connected ? 'Online' : 'Connecting...'}
-              </span>
+    <div className="kp-chat">
+      {open && (
+        <section className="kp-chat__panel" role="dialog" aria-label="Chat with Knektpay support">
+          <header className="kp-chat__head">
+            <div className="kp-chat__avatar" aria-hidden="true">K</div>
+            <div className="kp-chat__who">
+              <h2>Knektpay support</h2>
+              <p className={`kp-chat__status kp-chat__status--${status.tone}`}><span aria-hidden="true" />{status.text}</p>
             </div>
-            <button className="chat-close" onClick={toggleChat}>✕</button>
-          </div>
+            <button type="button" className="kp-chat__icon-btn" onClick={() => setOpen(false)} aria-label="Close chat">
+              <IconChevronDown size={20} />
+            </button>
+          </header>
 
-          {/* Chat Messages */}
-          <div className="chat-messages">
+          <div className="kp-chat__body" ref={listRef} aria-live="polite">
             {messages.length === 0 ? (
-              <div className="chat-welcome">
-                <div className="chat-welcome-icon">👋</div>
-                <h4>Welcome to Live Support!</h4>
-                <p>Hi {userName}! How can we help you today?</p>
+              <div className="kp-chat__welcome">
+                <h3>{firstName ? `Hi ${firstName}!` : 'Hi there!'}</h3>
+                <p>Ask us anything about paying your fees or your virtual card. A real person from our team will answer.</p>
+                {askName && (
+                  <label className="kp-chat__name">
+                    <span>Your name</span>
+                    <input
+                      type="text"
+                      defaultValue={name}
+                      maxLength={60}
+                      placeholder="So we know who we're talking to"
+                      onBlur={(e) => saveName(e.target.value)}
+                      autoComplete="name"
+                    />
+                  </label>
+                )}
+                <div className="kp-chat__topics">
+                  {TOPICS.map((t) => (
+                    <button key={t} type="button" onClick={() => send(t)} disabled={!connected || sending}>{t}</button>
+                  ))}
+                </div>
               </div>
             ) : (
-              messages.map((msg, index) => (
-                <div 
-                  key={msg._id || index} 
-                  className={`chat-message ${msg.sender === 'user' ? 'user-message' : 'admin-message'}`}
-                >
-                  <div className="message-bubble">
-                    <div className="message-sender">{msg.senderName}</div>
-                    <div className="message-text">{msg.message}</div>
-                    <div className="message-time">
-                      {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </div>
-                  </div>
-                </div>
-              ))
+              <ol className="kp-chat__list">
+                {messages.map((m, i) => {
+                  const mine = m.sender === 'user';
+                  const prev = messages[i - 1];
+                  const grouped = prev && prev.sender === m.sender && new Date(m.createdAt) - new Date(prev.createdAt) < 5 * 60 * 1000;
+                  return (
+                    <li key={m.id || i} className={`kp-msg ${mine ? 'kp-msg--mine' : 'kp-msg--theirs'} ${grouped ? 'kp-msg--grouped' : ''}`}>
+                      {!mine && !grouped && <span className="kp-msg__name">{m.senderName || 'Knektpay support'}</span>}
+                      <div className="kp-msg__bubble">{m.message}</div>
+                      <time className="kp-msg__time" dateTime={m.createdAt}>{timeLabel(m.createdAt)}</time>
+                    </li>
+                  );
+                })}
+                {supportTyping && (
+                  <li className="kp-msg kp-msg--theirs" aria-label="Support is typing">
+                    <div className="kp-msg__bubble kp-msg__typing"><span /><span /><span /></div>
+                  </li>
+                )}
+              </ol>
             )}
-            
-            {isTyping && (
-              <div className="chat-message admin-message">
-                <div className="message-bubble typing-indicator">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-              </div>
-            )}
-            
-            <div ref={messagesEndRef} />
           </div>
 
-          {/* Chat Input */}
-          <form className="chat-input-form" onSubmit={handleSendMessage}>
-            <input
-              type="text"
-              className="chat-input"
-              value={inputMessage}
-              onChange={handleTyping}
-              placeholder="Type your message..."
-              disabled={!connected}
+          {error && <p className="kp-chat__error" role="alert">{error}</p>}
+
+          <form className="kp-chat__composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={draft}
+              onChange={onDraftChange}
+              onKeyDown={onKeyDown}
+              onBlur={stopTyping}
+              placeholder={connected ? 'Write a message…' : 'Connecting…'}
+              maxLength={2000}
+              aria-label="Message"
             />
-            <button 
-              type="submit" 
-              className="chat-send-btn"
-              disabled={!connected || !inputMessage.trim()}
-            >
-              <span className="send-icon">➤</span>
+            <button type="submit" className="kp-chat__send" disabled={!connected || sending || !draft.trim()} aria-label="Send message">
+              <IconSend size={18} />
             </button>
           </form>
-
-          {/* Quick Replies */}
-          <div className="chat-quick-replies">
-            <button 
-              className="quick-reply-btn"
-              onClick={() => {
-                setInputMessage('How do I register?');
-                setTimeout(() => handleSendMessage({ preventDefault: () => {} }), 100);
-              }}
-            >
-              How do I register?
-            </button>
-            <button 
-              className="quick-reply-btn"
-              onClick={() => {
-                setInputMessage('When will I get my card?');
-                setTimeout(() => handleSendMessage({ preventDefault: () => {} }), 100);
-              }}
-            >
-              When will I get my card?
-            </button>
-          </div>
-        </div>
+        </section>
       )}
-    </>
+
+      <button
+        type="button"
+        className={`kp-chat__launcher ${open ? 'is-open' : ''}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? 'Close chat' : unread ? `Open chat, ${unread} new ${unread === 1 ? 'message' : 'messages'}` : 'Chat with support'}
+        aria-expanded={open}
+      >
+        {open ? <IconClose size={22} /> : <IconChat size={24} />}
+        {!open && unread > 0 && <span className="kp-chat__badge">{unread}</span>}
+      </button>
+    </div>
   );
 }
-
-export default LiveChat;
-
-
-
-
-
-

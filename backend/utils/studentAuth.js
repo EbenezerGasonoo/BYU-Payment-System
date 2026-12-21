@@ -74,6 +74,20 @@ const readToken = (token) => {
   }
 };
 
+// The active student a session token belongs to, or null
+const studentFromToken = async (token) => {
+  const claims = readToken(token);
+  if (!claims) return null;
+  const student = await Student.findOne({ where: { byuId: claims.byuId } });
+  if (
+    !student ||
+    String(student.id) !== claims.sub ||
+    student.status === 'deleted' ||
+    passwordFingerprint(student.password) !== claims.pwv
+  ) return null;
+  return student;
+};
+
 // ── Middleware ────────────────────────────────────────────────────
 
 const isAdminRequest = (req) => {
@@ -146,6 +160,7 @@ const recordFailedLogin = (key) => {
 const clearLoginAttempts = (key) => loginAttempts.delete(key);
 
 module.exports = {
+  studentFromToken,
   hashPassword,
   verifyPassword,
   validatePasswordStrength,
