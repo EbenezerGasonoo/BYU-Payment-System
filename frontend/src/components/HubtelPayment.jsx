@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { studentAPI } from '../api/api';
+import KoraPayment from './KoraPayment';
 
 function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
   const [paymentMethod, setPaymentMethod] = useState('momo-hubtel'); // Default to Hubtel
@@ -9,6 +10,13 @@ function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
   const [showInstructions, setShowInstructions] = useState(false);
   const [mtnReferenceId, setMtnReferenceId] = useState(null);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [koraTestNumbers, setKoraTestNumbers] = useState(null); // set only where Kora test mode is on
+
+  useEffect(() => {
+    studentAPI.koraConfig()
+      .then((config) => { if (config.enabled) setKoraTestNumbers(config.testNumbers); })
+      .catch(() => {}); // the other ways to pay still work
+  }, []);
 
   const { 
     amount, 
@@ -160,7 +168,8 @@ function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
 
   const paymentMethods = [
     { id: 'momo-hubtel', name: 'Mobile Money through Hubtel', description: 'MTN MoMo, Telecel Cash or AT Money. Confirmed automatically.' },
-    { id: 'momo-manual', name: 'Send Mobile Money manually', description: 'Transfer to our MoMo number. Confirmed by our team.' }
+    { id: 'momo-manual', name: 'Send Mobile Money manually', description: 'Transfer to our MoMo number. Confirmed by our team.' },
+    ...(koraTestNumbers ? [{ id: 'momo-kora', name: 'Mobile Money through Kora (test)', description: 'Test money only. Confirmed automatically.' }] : [])
   ];
 
   const MANUAL_NUMBER = '0594767131';
@@ -217,7 +226,7 @@ function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
                       name="payment-method"
                       value={method.id}
                       checked={paymentMethod === method.id}
-                      onChange={() => setPaymentMethod(method.id)}
+                      onChange={() => { setPaymentMethod(method.id); setMessage({ type: '', text: '' }); }}
                     />
                     <span>
                       <strong>{method.name}</strong>
@@ -248,6 +257,14 @@ function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
                     <li>You are brought back here once it is done.</li>
                   </ol>
                 </div>
+              )}
+
+              {paymentMethod === 'momo-kora' && (
+                <KoraPayment
+                  paymentReference={paymentReference}
+                  testNumbers={koraTestNumbers}
+                  onPaid={() => onSuccess(paymentReference, paymentMethod)}
+                />
               )}
 
               {paymentMethod === 'momo-manual' && (
@@ -290,7 +307,7 @@ function HubtelPayment({ paymentData, onSuccess, onCancel, inline = false }) {
 
         <div className="cp-card__foot cp-pay__foot">
           <button type="button" className="cp-btn cp-btn--secondary" onClick={onCancel}>Cancel</button>
-          {showInstructions || paymentMethod === 'momo-manual' ? (
+          {paymentMethod === 'momo-kora' ? null : showInstructions || paymentMethod === 'momo-manual' ? (
             <button type="button" className="cp-btn cp-btn--primary" onClick={confirmPayment}>I have paid</button>
           ) : (
             <button type="button" className="cp-btn cp-btn--primary" onClick={initiatePayment} disabled={processing}>

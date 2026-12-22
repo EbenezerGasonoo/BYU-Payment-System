@@ -157,6 +157,13 @@ function RequestPayment() {
     paymentVerifiedRef.current = false;
 
     try {
+      if (paymentMethod === 'momo-kora') {
+        // The server already confirmed this one with Kora
+        localStorage.setItem('hasRequestedCard', 'true');
+        navigate(`/track/${paymentData.requestToken}`);
+        return;
+      }
+
       // For manual payments, skip automatic verification (admin will verify manually)
       if (paymentMethod === 'momo-manual') {
         setMessage({
