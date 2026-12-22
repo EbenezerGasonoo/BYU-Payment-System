@@ -26,7 +26,7 @@ I need to whitelist my server IP address for Hubtel Direct Debit API access.
 **ACCOUNT DETAILS:**
 - POS Sales ID: **2030303**
 - Client ID (API ID): **GR69OD8**
-- Client Secret: 04abf4cbb3c041839c1c3af89c3ebea2
+- Client Secret: YOUR_HUBTEL_API_KEY
 - Business Name: Tema - POS Sales
 - Account Created: May 22, 2025
 
@@ -98,7 +98,7 @@ Best regards,
 
 **Then:**
 
-1. **Test:** Run `node backend/test-hubtel-direct-debit.js`
+1. **Test:** Run `/api/test-hubtel` (see the test command)
 2. **Should See:** ✅ Success! (not 403)
 3. **Try Payment:** https://byupay.vercel.app/request
 4. **Works!** 🎉
@@ -109,8 +109,7 @@ Best regards,
 
 **Test Command:**
 ```bash
-cd backend
-node test-hubtel-direct-debit.js
+curl -H "x-admin-key: YOUR_ADMIN_KEY" https://byupay.up.railway.app/api/test-hubtel
 ```
 
 **Before Whitelisting:**
@@ -121,9 +120,7 @@ node test-hubtel-direct-debit.js
 
 **After Whitelisting:**
 ```
-✅ SUCCESS! Hubtel Direct Debit is working!
-Response Code: 0000 or 0001
-Message: Transaction pending...
+"success": true, with a checkoutUrl
 ```
 
 ---

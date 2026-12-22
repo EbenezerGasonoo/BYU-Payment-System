@@ -21,7 +21,7 @@ Value: GR69OD8
 ### Variable 2:
 ```
 Name: HUBTEL_API_KEY
-Value: 04abf4cbb3c041839c1c3af89c3ebea2
+Value: YOUR_HUBTEL_API_KEY
 ```
 
 ### Variable 3:
@@ -62,7 +62,7 @@ Add these to your `backend/.env` file:
 
 ```env
 HUBTEL_API_ID=GR69OD8
-HUBTEL_API_KEY=04abf4cbb3c041839c1c3af89c3ebea2
+HUBTEL_API_KEY=YOUR_HUBTEL_API_KEY
 HUBTEL_CHECKOUT_URL=https://payproxyapi.hubtel.com/items/initiate
 BACKEND_URL=http://localhost:3000
 FRONTEND_URL=http://localhost:5173

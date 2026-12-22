@@ -112,15 +112,12 @@ Once Hubtel confirms IP is whitelisted:
 
 **Test Command:**
 ```bash
-cd backend
-node test-hubtel-direct-debit.js
+curl -H "x-admin-key: YOUR_ADMIN_KEY" https://byupay.up.railway.app/api/test-hubtel
 ```
 
 **Expected Result:**
 ```
-✅ SUCCESS! Hubtel Direct Debit is working!
-Response Code: 0000 or 0001
-Message: Transaction pending...
+"success": true, with a checkoutUrl
 ```
 
 **Then test in your app:**
@@ -188,7 +185,7 @@ Enter phone → Proceed to Pay
 - [ ] Request Direct Debit scope confirmation
 
 **After Hubtel Confirms:**
-- [ ] Test with: `node test-hubtel-direct-debit.js`
+- [ ] Test with: `/api/test-hubtel` (see the test command)
 - [ ] Should show success
 - [ ] Test in app: https://byupay.vercel.app
 - [ ] Verify payment works

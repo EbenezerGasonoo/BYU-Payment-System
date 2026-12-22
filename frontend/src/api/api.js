@@ -78,16 +78,6 @@ export const studentAPI = {
     return response.data;
   },
 
-  initiateMtnPayment: async (data) => {
-    const response = await axios.post(`${API_BASE_URL}/student/initiate-mtn-payment`, data);
-    return response.data;
-  },
-
-  checkMtnPayment: async (data) => {
-    const response = await axios.post(`${API_BASE_URL}/student/check-mtn-payment`, data);
-    return response.data;
-  },
-
   // Kora Mobile Money, test mode only
   koraConfig: async () => {
     const response = await axios.get(`${API_BASE_URL}/student/kora/config`);

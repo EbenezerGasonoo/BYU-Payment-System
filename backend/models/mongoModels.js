@@ -60,6 +60,7 @@ const cardRequestSchema = new mongoose.Schema({
   gatewayReference:   { type: String, default: null },
   hubtelCheckoutId:   { type: String, default: null },
   koraTransactionReference: { type: String, default: null },
+  // Only on old requests, from the removed direct MTN MoMo gateway
   mtnReferenceId:     { type: String, default: null },
   mtnTransactionId:   { type: String, default: null },
   cardStatus:         { type: String, enum: ['active', 'frozen', 'terminated', 'pending'], default: 'pending' },

@@ -42,7 +42,7 @@ Modern, secure payment platform for Pathway students to request and receive virt
 - **Express** - Web framework
 - **MongoDB** - Database (Atlas)
 - **Socket.io** - WebSocket server
-- **Hubtel API** - Payment processing
+- **Hubtel** (Ghana) and **Paystack** (Nigeria) - Payment processing
 - **Railway** - Hosting
 
 ---
@@ -51,9 +51,8 @@ Modern, secure payment platform for Pathway students to request and receive virt
 
 ### Hubtel Mobile Money:
 - Supports: MTN, Vodafone, AirtelTigo
-- Method: Direct Debit API
+- Method: Online Checkout (hosted page)
 - Auto-verification via callbacks
-- POS Sales ID: 2030303
 
 ### Status:
 ⏳ **Awaiting IP whitelisting** (1-2 business days)  
@@ -96,7 +95,6 @@ All guides are in the `docs/` folder:
 - **HUBTEL_IP_WHITELISTING_GUIDE.md** - IP whitelisting steps
 - **RAILWAY_ENV_SETUP.md** - Environment variables
 - **ROUTES_REFERENCE.md** - API endpoints
-- **PAYMENT_INTEGRATION_COMPLETE.md** - Payment system overview
 
 ---
 
@@ -122,10 +120,9 @@ curl https://byupay.up.railway.app/api/health
 curl https://byupay.up.railway.app/api/my-ip
 ```
 
-**Test Hubtel Integration:**
+**Test Hubtel Integration** (creates a GHS 1 checkout; needs the admin key):
 ```bash
-cd backend
-node test-hubtel-direct-debit.js
+curl -H "x-admin-key: YOUR_ADMIN_KEY" https://byupay.up.railway.app/api/test-hubtel
 ```
 
 ---
@@ -138,7 +135,7 @@ BYU Payment System/
 │   ├── config/          # Database configuration
 │   ├── models/          # MongoDB models
 │   ├── routes/          # API routes
-│   ├── utils/           # Helper services (Hubtel, MTN, Email)
+│   ├── utils/           # Helper services (payments, cards, email)
 │   └── server.js        # Main server file
 ├── frontend/            # React application
 │   ├── src/
