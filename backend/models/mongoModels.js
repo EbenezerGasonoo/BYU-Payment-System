@@ -12,6 +12,7 @@ const studentSchema = new mongoose.Schema({
   whatsappNumber:     { type: String, default: null },
   isVerified:         { type: Boolean, default: false },
   verificationToken:  { type: String, default: null },
+  verifiedByAdminAt:  { type: Date, default: null }, // set when staff confirmed the email instead of the student
   password:           { type: String, default: null },
   resetPasswordToken: { type: String, default: null },
   resetPasswordCode:  { type: String, default: null },

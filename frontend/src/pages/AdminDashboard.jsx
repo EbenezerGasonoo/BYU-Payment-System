@@ -451,6 +451,18 @@ function AdminDashboard() {
     }
   };
 
+  const handleVerifyUser = async (student) => {
+    if (!window.confirm(`Mark ${student.email} as verified?\n\nOnly do this if you know the email belongs to ${student.name}.`)) return;
+    try {
+      const res = await adminAPI.verifyUser(adminKey, student._id || student.id);
+      setSelectedStudentDrawer(res.data);
+      showToast('Email marked as verified');
+      loadUsers();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to verify the email');
+    }
+  };
+
   const handleRestoreUser = async (userId) => {
     try {
       await adminAPI.restoreUser(adminKey, userId);
@@ -1837,6 +1849,9 @@ function AdminDashboard() {
                     <span className={`bento-badge ${selectedStudentDrawer.status === 'deleted' ? 'bento-badge-rose' : 'bento-badge-emerald'}`}>
                       {selectedStudentDrawer.status || 'active'}
                     </span>
+                    <span className={`bento-badge ${selectedStudentDrawer.isVerified ? 'bento-badge-emerald' : 'bento-badge-amber'}`}>
+                      {selectedStudentDrawer.isVerified ? 'Email verified' : 'Email not verified'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1877,6 +1892,12 @@ function AdminDashboard() {
                 >
                   <IconUserView size={16} /> View the site as this student
                 </button>
+
+                {!selectedStudentDrawer.isVerified && selectedStudentDrawer.status !== 'deleted' && (
+                  <button className="bento-btn-sm btn-indigo" onClick={() => handleVerifyUser(selectedStudentDrawer)}>
+                    <IconCheck size={16} /> Mark email as verified
+                  </button>
+                )}
 
                 {selectedStudentDrawer.phone && (
                   <a
