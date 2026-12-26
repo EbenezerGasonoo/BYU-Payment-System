@@ -270,6 +270,13 @@ export const adminAPI = {
     return response.data;
   },
 
+  verifyUser: async (adminKey, studentId) => {
+    const response = await axios.patch(`${API_BASE_URL}/admin/users/${studentId}/verify`, {}, {
+      headers: { 'x-admin-key': adminKey }
+    });
+    return response.data;
+  },
+
   restoreUser: async (adminKey, studentId) => {
     const response = await axios.patch(`${API_BASE_URL}/admin/users/${studentId}/restore`, {}, {
       headers: { 'x-admin-key': adminKey }

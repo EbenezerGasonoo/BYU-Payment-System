@@ -15,6 +15,7 @@ const { Student } = require('../models');
 let found;
 let created;
 Student.findOne = async () => found;
+Student.findByPk = async () => found;
 Student.create = async (data) => { created = data; return { id: 'new', ...data, toJSON() { return data; } }; };
 
 const app = express();
@@ -68,4 +69,26 @@ test('the admin is pointed to the Deleted tab', async () => {
 test('the admin still sees that an active student exists', async () => {
   found = { ...person, status: 'active' };
   assert.match((await adminCreate()).body.message, /already exists/);
+});
+
+const verify = (headers = { 'x-admin-key': 'test-admin-key' }) => fetch(`${base}/admin/users/abc/verify`, { method: 'PATCH', headers });
+
+test('staff can mark an email as verified, and it is recorded as theirs', async () => {
+  let saves = 0;
+  found = { ...person, status: 'active', isVerified: false, verificationToken: 't', async save() { saves += 1; } };
+  assert.equal((await verify()).status, 200);
+  assert.equal(found.isVerified, true);
+  assert.equal(found.verificationToken, null);
+  assert.ok(found.verifiedByAdminAt instanceof Date);
+  await verify();
+  assert.equal(saves, 1);
+});
+
+test('verifying needs the admin key, and a deleted account must be restored first', async () => {
+  found = { ...person, status: 'active', isVerified: false, async save() {} };
+  assert.ok([401, 403].includes((await verify({})).status));
+  assert.equal(found.isVerified, false);
+  found.status = 'deleted';
+  assert.equal((await verify()).status, 409);
+  assert.equal(found.isVerified, false);
 });

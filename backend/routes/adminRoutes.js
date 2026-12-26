@@ -765,6 +765,29 @@ router.delete('/users/:id', async (req, res) => {
   }
 });
 
+// Confirm a student's email by hand, for when the verification email can't be used
+router.patch('/users/:id/verify', async (req, res) => {
+  try {
+    const student = await Student.findByPk(req.params.id);
+    if (!student) {
+      return res.status(404).json({ success: false, message: 'Student not found' });
+    }
+    if (student.status === 'deleted') {
+      return res.status(409).json({ success: false, message: 'Restore this account before verifying it' });
+    }
+    if (!student.isVerified) {
+      student.isVerified = true;
+      student.verificationToken = null;
+      student.verifiedByAdminAt = new Date(); // staff vouched for it; the student did not click the link
+      await student.save();
+    }
+    res.json({ success: true, message: 'Email marked as verified', data: student });
+  } catch (error) {
+    console.error('Error verifying student:', error);
+    res.status(500).json({ success: false, message: 'Server error', error: error.message });
+  }
+});
+
 // Restore a deleted student
 router.patch('/users/:id/restore', async (req, res) => {
   try {
