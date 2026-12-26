@@ -4,9 +4,15 @@ const axios = require('axios');
 const HUBTEL_CLIENT_ID = process.env.HUBTEL_API_ID || process.env.HUBTEL_CLIENT_ID;
 const HUBTEL_CLIENT_SECRET = process.env.HUBTEL_API_KEY || process.env.HUBTEL_CLIENT_SECRET;
 const HUBTEL_CHECKOUT_URL = process.env.HUBTEL_CHECKOUT_URL || 'https://payproxyapi.hubtel.com/items/initiate';
-const HUBTEL_BASE_URL = process.env.HUBTEL_BASE_URL || 'https://rmsc.hubtel.com';
+const HUBTEL_STATUS_URL = process.env.HUBTEL_STATUS_URL || 'https://api-txnstatus.hubtel.com';
+// The Collection (POS Sales) account number; Hubtel requires it to start a checkout and to check one
+const HUBTEL_ACCOUNT_NUMBER = (process.env.HUBTEL_POS_SALES_ID || '').trim();
 const HUBTEL_CALLBACK_URL = process.env.HUBTEL_CALLBACK_URL || `${process.env.BACKEND_URL || 'http://localhost:3000'}/api/student/hubtel-callback`;
 const HUBTEL_RETURN_URL = process.env.HUBTEL_RETURN_URL || `${process.env.FRONTEND_URL || 'http://localhost:5173'}/request?payment=success`;
+
+// Hubtel rejects descriptions with special characters
+const cleanDescription = (text) => String(text || '')
+  .normalize('NFD').replace(/[^A-Za-z0-9 .-]/g, '').replace(/\s+/g, ' ').trim() || 'Knektpay card payment';
 
 /**
  * Initiate Hubtel Online Checkout Payment
@@ -36,23 +42,29 @@ const initiatePayment = async (amount, paymentReference, description, customerNa
       };
     }
 
+    if (!HUBTEL_ACCOUNT_NUMBER) {
+      return {
+        success: false,
+        error: 'Hubtel account number not configured. Please set HUBTEL_POS_SALES_ID.'
+      };
+    }
+
     // Hubtel API expects Basic Auth with CLIENT_ID:CLIENT_SECRET
     const authToken = Buffer.from(`${HUBTEL_CLIENT_ID}:${HUBTEL_CLIENT_SECRET}`).toString('base64');
 
     // Hubtel Online Checkout API payload
     const requestBody = {
-      totalAmount: amount,
-      description: description || 'Knektpay card payment',
+      totalAmount: Math.round(Number(amount) * 100) / 100,
+      description: cleanDescription(description),
       callbackUrl: HUBTEL_CALLBACK_URL,
       // The caller's per-request page wins, so the student lands on their own tracking screen
       returnUrl: returnUrl || HUBTEL_RETURN_URL,
-      merchantBusinessLogoUrl: '',
-      merchantAccountNumber: '',
-      cancelUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/request?payment=cancelled`,
+      merchantAccountNumber: HUBTEL_ACCOUNT_NUMBER,
+      cancellationUrl: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/request?payment=cancelled`,
       clientReference: paymentReference,
-      customerName: customerName,
-      customerEmail: customerEmail,
-      customerMsisdn: customerPhone
+      payeeName: customerName,
+      payeeEmail: customerEmail,
+      payeeMobileNumber: customerPhone
     };
 
     console.log('📡 Using Hubtel Online Checkout API');
@@ -115,16 +127,18 @@ const initiatePayment = async (amount, paymentReference, description, customerNa
 
 /**
  * Check Payment Status via Hubtel
- * @param {string} transactionId - Hubtel transaction ID
+ * @param {string} clientReference - The reference this app sent when it opened the checkout
  * @returns {Promise<Object>} Payment status result
  */
-const checkPaymentStatus = async (transactionId) => {
+const checkPaymentStatus = async (clientReference) => {
   try {
     const authToken = Buffer.from(`${HUBTEL_CLIENT_ID}:${HUBTEL_CLIENT_SECRET}`).toString('base64');
 
     const response = await axios.get(
-      `${HUBTEL_BASE_URL}/merchants/${HUBTEL_CLIENT_ID}/transactions/${transactionId}`,
+      `${HUBTEL_STATUS_URL}/transactions/${encodeURIComponent(HUBTEL_ACCOUNT_NUMBER)}/status`,
       {
+        params: { clientReference },
+        timeout: 20000,
         headers: {
           'Authorization': `Basic ${authToken}`,
           'Accept': 'application/json'
@@ -156,7 +170,7 @@ const checkPaymentStatus = async (transactionId) => {
       };
     }
   } catch (error) {
-    console.error('❌ Hubtel status check error:', error.response?.data || error.message);
+    console.error('❌ Hubtel status check error:', error.response?.status || 'no response', error.response?.data || error.message);
     return {
       success: false,
       error: error.response?.data?.Message || error.response?.data?.message || error.message
