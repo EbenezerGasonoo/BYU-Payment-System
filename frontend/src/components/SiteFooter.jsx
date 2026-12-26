@@ -12,7 +12,7 @@ function SiteFooter() {
               <Wordmark variant="light" ground={BRAND.ink} />
             </Link>
             <p className="cp-footer__tag">
-              Single-use USD cards for BYU-Pathway tuition, paid with Mobile Money in Ghana or Paystack in Nigeria.
+              Single-use USD cards for BYU-Pathway tuition, paid with Mobile Money in Ghana. Coming soon to Nigeria.
             </p>
           </div>
 
@@ -52,7 +52,7 @@ function SiteFooter() {
             endorsed by or sponsored by BYU-Pathway Worldwide or Brigham Young University.
           </p>
           <p>
-            Payments in Ghana by Hubtel. Payments in Nigeria by Paystack.
+            Payments in Ghana by Hubtel. Nigeria coming soon.
           </p>
           <p>&copy; {new Date().getFullYear()} Knektpay</p>
         </div>

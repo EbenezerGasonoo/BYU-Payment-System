@@ -4,13 +4,13 @@ import { useAuth } from '../utils/AuthContext';
 import { COMPANY, SERVICE, SUPPORT } from '../utils/siteInfo';
 import IndependenceNotice from '../components/IndependenceNotice';
 import PhoneDemo from '../components/PhoneDemo';
-import { formatMoney } from '../utils/countries';
+import { COUNTRIES, formatMoney } from '../utils/countries';
 import '../styles/home.css';
 import Media from '../components/Media';
 
 const CALC_CURRENCIES = [
   { code: 'GHS', label: 'Ghana', name: 'cedis', fallback: SERVICE.fallbackGhsRate },
-  { code: 'NGN', label: 'Nigeria', name: 'naira', fallback: SERVICE.fallbackNgnRate }
+  { code: 'NGN', label: COUNTRIES.NG.comingSoon ? 'Nigeria (soon)' : 'Nigeria', name: 'naira', fallback: SERVICE.fallbackNgnRate, comingSoon: COUNTRIES.NG.comingSoon }
 ];
 
 function CheckIcon() {
@@ -63,9 +63,13 @@ function FeeCalculator() {
         <div className="cp-rows__total"><dt>You pay</dt><dd>{formatMoney(tuition + fee, currency.code)}</dd></div>
       </dl>
 
-      <Link to="/request" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">Pay this amount</Link>
+      {currency.comingSoon ? (
+        <div className="cp-note" role="status">Payments from {COUNTRIES.NG.name} are coming soon. This is an estimate only.</div>
+      ) : (
+        <Link to="/request" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block">Pay this amount</Link>
+      )}
       <p className="cp-small cp-muted">
-        {isLive ? 'Live rate' : 'Example rate'}: <span className="cp-num">1 USD = {formatMoney(rate, currency.code)}</span>. Your rate is fixed when you submit the request.
+        {isLive ? 'Live rate' : 'Example rate'}: <span className="cp-num">1 USD = {formatMoney(rate, currency.code)}</span>.{currency.comingSoon ? '' : ' Your rate is fixed when you submit the request.'}
       </p>
     </section>
   );
@@ -86,14 +90,14 @@ const QUICK_FAQ = [
   },
   {
     q: 'Who can use Knektpay?',
-    a: 'Students in Ghana or Nigeria with a BYU Student ID and an active @byupathway.edu email address. In Ghana you pay by Mobile Money; in Nigeria you pay through Paystack.'
+    a: 'Students in Ghana with a BYU Student ID and an active @byupathway.edu email address. You pay by Mobile Money. Payments from Nigeria are coming soon.'
   }
 ];
 
 const STEPS = [
   { title: 'Create your account', text: 'Sign up with your BYU Student ID and your @byupathway.edu email, then confirm the email we send you.' },
-  { title: 'Request a card', text: 'Enter the exact USD amount from your BYU-Pathway payment page. You see the total in cedis or naira before paying.' },
-  { title: 'Pay in your currency', text: `In Ghana, approve the Hubtel Mobile Money prompt (${SERVICE.networks.join(', ')}). In Nigeria, pay through Paystack by ${SERVICE.nigeriaMethods.join(', ')}.` },
+  { title: 'Request a card', text: 'Enter the exact USD amount from your BYU-Pathway payment page. You see the total in cedis before paying.' },
+  { title: 'Pay in cedis', text: `Approve the Hubtel Mobile Money prompt on your phone (${SERVICE.networks.join(', ')}). Payments from Nigeria are coming soon.` },
   { title: 'Use your card', text: 'The card number, expiry and CVV appear in your dashboard and Pathway email. Use it on the payment portal right away.' }
 ];
 
@@ -147,9 +151,9 @@ function Home() {
         </div>
         <div className="cp-container">
           <div className="hm-hero__copy">
-            <h1>School fees in dollars. <span className="hm-grad">Paid in cedis or naira.</span></h1>
+            <h1>School fees in dollars. <span className="hm-grad">Paid in cedis.</span></h1>
             <p className="cp-flow__lead">
-              Pay your BYU-Pathway fees with Mobile Money or Paystack and get a one-time USD card for the exact amount you owe.
+              Pay your BYU-Pathway fees with Mobile Money and get a one-time USD card for the exact amount you owe. Available in Ghana now, and coming soon to Nigeria.
             </p>
             <div className="hm-hero__cta">
               {user ? (
@@ -194,11 +198,11 @@ function Home() {
       <section className="cp-section hm-solution" aria-labelledby="solution-title">
         <div className="cp-container hm-solution__grid">
           <div className="hm-split__text">
-            <h2 id="solution-title" className="hm-h2">Pay in cedis or naira. Your school gets dollars.</h2>
+            <h2 id="solution-title" className="hm-h2">Pay in cedis. Your school gets dollars.</h2>
             <p className="cp-flow__lead">Knektpay takes your local payment and gives you a one-time USD card for the exact amount you owe.</p>
             <ul className="hm-list">
               <li><CheckIcon /> {SERVICE.networks.join(', ')} in Ghana</li>
-              <li><CheckIcon /> Card, bank transfer or USSD in Nigeria</li>
+              <li><CheckIcon /> Nigeria is coming soon</li>
               <li><CheckIcon /> One {SERVICE.feePercent}% service fee, shown before you pay</li>
               <li><CheckIcon /> Track your request and download a receipt</li>
             </ul>
@@ -235,11 +239,11 @@ function Home() {
           <dl className="hm-facts">
             {[
               ['Service fee', `${SERVICE.feePercent}% of the card amount, added on top and shown before you pay.`],
-              ['Exchange rate', 'The market USD to GHS or USD to NGN rate when you submit your request, fixed for that request.'],
+              ['Exchange rate', 'The market USD to GHS rate when you submit your request, fixed for that request.'],
               ['Processing time', `Usually ${SERVICE.processingTime} after your payment is confirmed (${SUPPORT.hours}).`],
               ['Card validity', `${SERVICE.cardValidity} from when the card is issued.`],
               ['Requests', 'One open request at a time. When a card is used or expires, you can request another.'],
-              ['Payment methods', `Ghana: ${SERVICE.networks.join(', ')}, through Hubtel. Nigeria: ${SERVICE.nigeriaMethods.join(', ')}, through Paystack.`]
+              ['Payment methods', `Ghana: ${SERVICE.networks.join(', ')}, through Hubtel. Nigeria: coming soon.`]
             ].map(([term, desc], i) => (
               <div key={term} className={i === 0 ? 'is-feature' : undefined}><dt>{term}</dt><dd>{desc}</dd></div>
             ))}

@@ -11,7 +11,7 @@ function About() {
       <div>
         <h1>About Knektpay</h1>
         <p className="cp-flow__lead" style={{ marginTop: 8 }}>
-          Knektpay helps BYU-Pathway students in Ghana and Nigeria pay their fees in dollars, using cedis or naira.
+          Knektpay helps BYU-Pathway students in Ghana pay their fees in dollars, using cedis. Nigeria is coming soon.
         </p>
       </div>
 
@@ -41,7 +41,7 @@ function About() {
         <div>
           <h2 id="what-title" className="cp-h3">What we do</h2>
           <ul className="kp-about__list">
-            <li>Take your payment in cedis by Mobile Money through Hubtel, or in naira through Paystack.</li>
+            <li>Take your payment in cedis by Mobile Money through Hubtel.</li>
             <li>Give you a one-time USD card for the exact amount, plus a {SERVICE.feePercent}% service fee shown before you pay.</li>
             <li>You enter that card on the BYU-Pathway payment page yourself.</li>
           </ul>

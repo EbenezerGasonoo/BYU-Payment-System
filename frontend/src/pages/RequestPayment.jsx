@@ -103,6 +103,7 @@ function RequestPayment() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (country.comingSoon) return;
 
     // Check if terms are accepted
     if (!termsAccepted) {
@@ -256,7 +257,15 @@ function RequestPayment() {
           </div>
         )}
 
-        {!(showPayment && paymentData) ? (
+        {country.comingSoon && !(showPayment && paymentData) ? (
+          <>
+            <h1>Payments from {country.name} are coming soon</h1>
+            <p className="cp-flow__lead">
+              You cannot request a card in {country.currencyName} yet. Your account is ready for when payments open.
+            </p>
+            <Link to="/contact" className="cp-btn cp-btn--secondary cp-btn--lg cp-btn--block">Contact support</Link>
+          </>
+        ) : !(showPayment && paymentData) ? (
           <>
             <h1>How much do you owe?</h1>
             <form onSubmit={handleSubmit} className="cp-flow__form">

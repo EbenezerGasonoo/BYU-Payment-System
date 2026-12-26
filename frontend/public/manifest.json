@@ -1,7 +1,7 @@
 {
   "name": "Knektpay",
   "short_name": "Knektpay",
-  "description": "Pay your BYU-Pathway fees in cedis or naira with a one-time USD card",
+  "description": "Pay your BYU-Pathway fees in cedis with a one-time USD card",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7FAF8",
