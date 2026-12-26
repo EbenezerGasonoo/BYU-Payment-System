@@ -42,7 +42,7 @@ const ContactScreen = ({ navigation }) => {
   };
 
   const handleEmail = () => {
-    Linking.openURL('mailto:iamknightrae@gmail.com?subject=BYU%20Pathway%20Support%20Request').catch(() => {
+    Linking.openURL('mailto:support@knektpay.com?subject=BYU%20Pathway%20Support%20Request').catch(() => {
       Alert.alert('Error', 'Unable to open email client.');
     });
   };
