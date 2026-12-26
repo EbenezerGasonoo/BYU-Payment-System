@@ -116,7 +116,7 @@ async function initializePaystackPayment({ email, amountLocal, currency, referen
       return { success: false, message: 'Paystack is not configured' };
     }
     // Sandbox / Test simulation mode: send the student straight back the way Paystack would
-    const returnTo = new URL(callbackUrl || 'https://byupay.vercel.app');
+    const returnTo = new URL(callbackUrl || 'https://knektpay.com');
     returnTo.searchParams.set('reference', reference);
     returnTo.searchParams.set('status', 'simulated');
     return {

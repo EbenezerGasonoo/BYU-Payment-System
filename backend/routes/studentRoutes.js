@@ -755,7 +755,7 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
     });
 
     // After paying, Hubtel sends the student to this request's live status screen
-    const frontendUrl = process.env.FRONTEND_URL || req.get('origin') || 'https://byupay.vercel.app';
+    const frontendUrl = process.env.FRONTEND_URL || req.get('origin') || 'https://knektpay.com';
     const returnUrl = `${frontendUrl.replace(/\/$/, '')}/track/${cardRequest.requestToken}`;
 
     // Initiate Hubtel Online Checkout
@@ -1177,7 +1177,7 @@ router.post('/paystack/initialize', requireStudent, async (req, res) => {
 
     // Paystack rejects a reused reference, so each checkout attempt gets its own
     const gatewayReference = `${cardRequest.requestToken}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-    const frontendUrl = process.env.FRONTEND_URL || req.get('origin') || 'https://byupay.vercel.app';
+    const frontendUrl = process.env.FRONTEND_URL || req.get('origin') || 'https://knektpay.com';
     const callbackUrl = `${frontendUrl.replace(/\/$/, '')}/request?gateway=paystack`;
 
     const paystackResult = await paymentGatewayService.initializePaystackPayment({
