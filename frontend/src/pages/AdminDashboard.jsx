@@ -440,9 +440,10 @@ function AdminDashboard() {
     }
   };
 
-  const handleDeleteUser = async (userId) => {
+  const handleDeleteUser = async (student) => {
+    if (!window.confirm(`Delete ${student.name} (${student.byuId})?\n\nThey won't be able to sign in or register again until you restore them from the Deleted tab.`)) return;
     try {
-      await adminAPI.deleteUser(adminKey, userId);
+      await adminAPI.deleteUser(adminKey, student._id || student.id);
       showToast('Student account moved to Deleted');
       loadUsers();
     } catch (err) {
@@ -848,7 +849,7 @@ function AdminDashboard() {
                                   <IconRestore size={17} />
                                 </button>
                               ) : (
-                                <button type="button" onClick={() => handleDeleteUser(id)} className="icon-btn icon-btn--danger" title="Delete this account" aria-label={`Delete ${u.name}`}>
+                                <button type="button" onClick={() => handleDeleteUser(u)} className="icon-btn icon-btn--danger" title="Delete this account" aria-label={`Delete ${u.name}`}>
                                   <IconTrash size={17} />
                                 </button>
                               )}

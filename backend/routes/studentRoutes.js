@@ -88,6 +88,14 @@ router.post('/register', async (req, res) => {
     const existingStudent = await Student.findOne({
       where: { [Op.or]: [{ byuId }, { email: email.toLowerCase() }] }
     });
+    if (existingStudent && existingStudent.status === 'deleted') {
+      // Never reopen it from here: anyone could claim the old account by registering again
+      return res.status(400).json({
+        success: false,
+        accountClosed: true,
+        message: 'An account with this BYU ID or email was closed. Please contact support@knektpay.com to reopen it.'
+      });
+    }
     if (existingStudent) {
       return res.status(400).json({
         success: false,
