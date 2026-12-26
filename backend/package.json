@@ -9,6 +9,7 @@
     "test": "node test-server.js",
     "test:issuers": "node scripts/test-card-issuers.js",
     "test:hubtel": "node --test scripts/test-hubtel-service.js",
+    "test:students": "node --test scripts/test-deleted-students.js",
     "test:payments": "node --test scripts/test-payment-flow.js",
     "test:payment-gate": "node scripts/test-payment-gate.js"
   },

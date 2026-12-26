@@ -654,6 +654,13 @@ router.post('/create-student', async (req, res) => {
 
     // Check for existing student
     const existing = await Student.findOne({ where: { [Op.or]: [{ byuId }, { email: email.toLowerCase().trim() }] } });
+    if (existing && existing.status === 'deleted') {
+      return res.status(409).json({
+        success: false,
+        deletedStudent: true,
+        message: `${existing.name} (${existing.byuId}, ${existing.email}) already has this BYU ID or email but was deleted. Open the Deleted tab under Students to restore the account.`
+      });
+    }
     if (existing) {
       return res.status(409).json({ success: false, message: 'A student with this BYU ID or email already exists.' });
     }
