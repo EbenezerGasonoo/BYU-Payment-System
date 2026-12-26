@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { studentAPI } from '../api/api';
 import { useAuth } from '../utils/AuthContext';
 import { COUNTRY_LIST, getCountry } from '../utils/countries';
+import { detectCountry, rememberCountryChoice } from '../utils/detectCountry';
 import IndependenceNotice from '../components/IndependenceNotice';
 
 const EMPTY_FORM = { name: '', countryCode: 'GH', byuId: '', email: '', phone: '', password: '', confirmPassword: '' };
@@ -15,8 +16,17 @@ function StudentRegister() {
   const navigate = useNavigate();
   const { login } = useAuth();
   const country = getCountry(formData.countryCode);
+  const pickedCountry = useRef(false);
+
+  // Start on the country they are in, unless they already picked one
+  useEffect(() => {
+    detectCountry().then((code) => {
+      if (code && !pickedCountry.current) setFormData((prev) => ({ ...prev, countryCode: code }));
+    });
+  }, []);
 
   const handleChange = (e) => {
+    if (e.target.name === 'countryCode') pickedCountry.current = true;
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -38,6 +48,7 @@ function StudentRegister() {
       const { confirmPassword, ...payload } = formData;
       const response = await studentAPI.register(payload);
       localStorage.setItem('hasRegistered', 'true');
+      if (pickedCountry.current) rememberCountryChoice(formData.byuId);
 
       // Sign the student in straight away
       login({

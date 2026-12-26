@@ -7,6 +7,7 @@ import PhoneDemo from '../components/PhoneDemo';
 import { COUNTRIES, formatMoney } from '../utils/countries';
 import '../styles/home.css';
 import Media from '../components/Media';
+import { detectCountry } from '../utils/detectCountry';
 
 const CALC_CURRENCIES = [
   { code: 'GHS', label: 'Ghana', name: 'cedis', fallback: SERVICE.fallbackGhsRate },
@@ -24,6 +25,7 @@ function CheckIcon() {
 function FeeCalculator() {
   const [usd, setUsd] = useState('50');
   const [currencyCode, setCurrencyCode] = useState('GHS');
+  const picked = useRef(false);
   const [liveRates, setLiveRates] = useState(null);
 
   useEffect(() => {
@@ -31,6 +33,8 @@ function FeeCalculator() {
       .then((res) => res.json())
       .then((data) => { if (data?.rates) setLiveRates(data.rates); })
       .catch(() => {});
+    // Start on the visitor's own currency, unless they already picked one
+    detectCountry().then((code) => { if (code && !picked.current) setCurrencyCode(COUNTRIES[code].currency); });
   }, []);
 
   const currency = CALC_CURRENCIES.find((c) => c.code === currencyCode);
@@ -46,7 +50,7 @@ function FeeCalculator() {
 
       <div role="group" aria-label="Country you pay from" className="hm-seg">
         {CALC_CURRENCIES.map((c) => (
-          <button key={c.code} type="button" aria-pressed={currencyCode === c.code} onClick={() => setCurrencyCode(c.code)}>
+          <button key={c.code} type="button" aria-pressed={currencyCode === c.code} onClick={() => { picked.current = true; setCurrencyCode(c.code); }}>
             {c.label}
           </button>
         ))}
