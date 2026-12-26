@@ -114,7 +114,7 @@ export async function downloadReceipt(req) {
 
   ctx.font = `400 15px ${SANS}`;
   const notes = [
-    `Payments in Ghana by Hubtel. Payments in Nigeria by Paystack.`,
+    `Payments in Ghana by Hubtel.`,
     'Knektpay is an independent payment service operated by Encryption Nonce Technology. It is not affiliated with, endorsed by or sponsored by BYU-Pathway Worldwide or Brigham Young University.'
   ].flatMap((n) => wrap(ctx, n, WIDTH - PAD * 2));
   for (const line of notes) {

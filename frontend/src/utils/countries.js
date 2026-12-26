@@ -22,7 +22,9 @@ export const COUNTRIES = {
     fallbackRate: 1520,
     phoneLabel: 'Phone number',
     phonePlaceholder: '0803 000 0000',
-    payWith: 'card, bank transfer or USSD'
+    payWith: 'card, bank transfer or USSD',
+    // Paystack is not set up yet. Remove this line (and the 'coming soon' wording) when it is.
+    comingSoon: true
   }
 };
 

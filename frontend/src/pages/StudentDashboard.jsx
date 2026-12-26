@@ -223,13 +223,17 @@ function CountrySetting({ student, locked, onSaved }) {
       <div className="cp-card__body cp-form">
         <h2 className="cp-h3">Country</h2>
         <p className="cp-small cp-muted">
-          You pay in {current.currencyName} ({current.currency}) by {current.payWith}.
+          {current.comingSoon
+            ? `Payments from ${current.name} are coming soon. You cannot request a card yet.`
+            : `You pay in ${current.currencyName} (${current.currency}) by ${current.payWith}.`}
         </p>
         <div className="cp-field">
           <label htmlFor="dash-country">Country you pay from</label>
           <select id="dash-country" value={value} onChange={(e) => setValue(e.target.value)} disabled={locked || saving}>
             {COUNTRY_LIST.map((c) => (
-              <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>
+              <option key={c.code} value={c.code} disabled={c.comingSoon && c.code !== current.code}>
+                {c.name} ({c.comingSoon ? 'coming soon' : c.currency})
+              </option>
             ))}
           </select>
           {locked && <small>Finish or cancel your unpaid request before changing country.</small>}
