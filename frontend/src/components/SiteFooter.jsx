@@ -39,7 +39,7 @@ function SiteFooter() {
                 <li><Link to="/faq">FAQ</Link></li>
                 <li><Link to="/about">About Knektpay</Link></li>
                 <li><Link to="/contact">Contact support</Link></li>
-                <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
+                <li><a href={`mailto:${SUPPORT.email}`}>{SUPPORT.email}</a></li>
                 <li><a href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               </ul>
             </div>

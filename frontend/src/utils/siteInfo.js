@@ -5,7 +5,7 @@ export const SUPPORT = {
   whatsappDisplay: '+233 54 369 2272',
   whatsappUrl: 'https://wa.me/233543692272',
   phoneUrl: 'tel:+233543692272',
-  email: 'eg@entechnologygh.com',
+  email: 'support@knektpay.com',
   hours: 'Monday to Friday, 9:00 to 17:00 GMT'
 };
 

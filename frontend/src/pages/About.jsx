@@ -59,7 +59,7 @@ function About() {
       <section aria-labelledby="contact-title">
         <h2 id="contact-title" className="cp-h3" style={{ marginBottom: 10 }}>Contact us</h2>
         <ul className="cp-hist">
-          <li><a className="cp-hist__row" href={`mailto:${COMPANY.email}`}><span><strong>Email</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Receipts or longer questions</span></span><span>{COMPANY.email}</span></a></li>
+          <li><a className="cp-hist__row" href={`mailto:${SUPPORT.email}`}><span><strong>Email</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Receipts or longer questions</span></span><span>{SUPPORT.email}</span></a></li>
           <li><a className="cp-hist__row" href={SUPPORT.phoneUrl}><span><strong>Phone</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>{SUPPORT.hours}</span></span><span className="cp-num">{SUPPORT.whatsappDisplay}</span></a></li>
           <li><a className="cp-hist__row" href={SUPPORT.whatsappUrl} target="_blank" rel="noopener noreferrer"><span><strong>WhatsApp</strong><span className="cp-small cp-muted" style={{ display: 'block' }}>Fastest for card and payment questions</span></span><span className="cp-num">{SUPPORT.whatsappDisplay}</span></a></li>
         </ul>
