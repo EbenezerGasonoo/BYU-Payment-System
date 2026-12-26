@@ -4,6 +4,7 @@ import { studentAPI } from '../api/api';
 import { useAuth } from '../utils/AuthContext';
 import { SERVICE, SUPPORT } from '../utils/siteInfo';
 import { COUNTRY_LIST, formatRequestPaid, getCountry, requestCurrency } from '../utils/countries';
+import { matchStudentCountry, rememberCountryChoice } from '../utils/detectCountry';
 
 const BYU_PAYMENT_URL = 'https://my.byupathway.edu';
 
@@ -210,6 +211,7 @@ function CountrySetting({ student, locked, onSaved }) {
     setError('');
     try {
       const res = await studentAPI.updateCountry(value, student?.byuId);
+      rememberCountryChoice(student?.byuId);
       onSaved(res.student, res.message);
     } catch (err) {
       setError(err.response?.data?.message || 'Could not change your country. Try again.');
@@ -285,6 +287,7 @@ function StudentDashboard() {
   const [freezing, setFreezing] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const now = useNow();
+  const [switchedFrom, setSwitchedFrom] = useState(null); // country code before an automatic switch
 
   const showToast = (msg) => {
     setToast(msg);
@@ -299,6 +302,12 @@ function StudentDashboard() {
       const response = await studentAPI.getDashboard(byuId);
       setData(response.data);
       localStorage.setItem('hasViewedDashboard', 'true');
+      const before = response.data?.student;
+      matchStudentCountry(before, response.data?.cardRequests).then((updated) => {
+        if (!updated) return;
+        setData((prev) => ({ ...prev, student: updated }));
+        setSwitchedFrom(getCountry(before.countryCode).code);
+      });
     } catch (err) {
       setError(err.response?.data?.message || 'We could not load your account. Please try again.');
     } finally {
@@ -317,6 +326,18 @@ function StudentDashboard() {
   const totalCompletedUsd = requests
     .filter((r) => ['done', 'ready'].includes(describeRequest(r).key))
     .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
+  const undoSwitch = async () => {
+    try {
+      const res = await studentAPI.updateCountry(switchedFrom, byuId);
+      rememberCountryChoice(byuId);
+      setData((prev) => ({ ...prev, student: res.student }));
+      setSwitchedFrom(null);
+      showToast(res.message || 'Country updated');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not change your country. Try again.');
+    }
+  };
 
   const handleFreeze = async () => {
     if (!current) return;
@@ -364,6 +385,13 @@ function StudentDashboard() {
       </header>
 
       {error && <div className="cp-alert cp-alert--error" role="alert">{error}</div>}
+
+      {switchedFrom && student && (
+        <div className="cp-alert cp-alert--info" role="status">
+          It looks like you are in {getCountry(student.countryCode).name}, so you now pay in {getCountry(student.countryCode).currencyName}.{' '}
+          <button type="button" className="cp-linkbtn" onClick={undoSwitch}>Switch back to {getCountry(switchedFrom).name}</button>
+        </div>
+      )}
 
       {student && student.isVerified === false && (
         <div className="cp-note">
