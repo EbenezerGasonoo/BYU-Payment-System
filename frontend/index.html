@@ -2,6 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The old address sends everyone to the new one, keeping the page they asked for. Done here, not as a
+         server redirect, because offline workers installed on the old address fail on redirects. -->
+    <script>
+      if (location.hostname === 'byupay.vercel.app') {
+        location.replace('https://knektpay.com' + location.pathname + location.search + location.hash);
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     

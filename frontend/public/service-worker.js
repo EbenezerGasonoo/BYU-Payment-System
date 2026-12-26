@@ -4,8 +4,8 @@
 // SW as "updated" on every navigation. Combined with skipWaiting() +
 // clients.claim() below, that triggered a controllerchange -> page reload
 // cycle on every load.
-const CACHE_VERSION = 'knektpay-v6';
-const CACHE_NAME = 'knektpay-v6';
+const CACHE_VERSION = 'knektpay-v7';
+const CACHE_NAME = 'knektpay-v7';
 
 // Install event - cache resources
 self.addEventListener('install', (event) => {
@@ -67,7 +67,8 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request)
         .then((response) => {
           // If network succeeds, return fresh response
-          if (response && response.status === 200) {
+          // (a redirect has to go back to the browser, which follows it)
+          if (response && (response.status === 200 || response.type === 'opaqueredirect')) {
             // Don't cache HTML/JS/CSS - always fetch fresh
             return response;
           }
