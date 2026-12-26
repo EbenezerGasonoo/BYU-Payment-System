@@ -55,3 +55,6 @@ TODO.md
 NOTES.md
 .DS_Store
 
+
+# Relay settings hold a secret
+knektpay-relay-config.php
