@@ -9,6 +9,15 @@ export const SUPPORT = {
   hours: 'Monday to Friday, 9:00 to 17:00 GMT'
 };
 
+// Who runs Knektpay, shown on the About page, the home page and in the footer
+export const COMPANY = {
+  name: 'Encryption Nonce Technology',
+  registration: 'a registered company in Ghana',
+  founder: 'Ebenezer Gasonoo',
+  founderRole: 'Founder',
+  email: 'eg@entechnologygh.com'
+};
+
 export const SERVICE = {
   feePercent: 5,
   processingTime: '2 to 4 business hours',

@@ -3,6 +3,7 @@ import { studentAPI } from '../api/api';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import HubtelPayment from '../components/HubtelPayment';
 import PaystackPayment from '../components/PaystackPayment';
+import IndependenceNotice from '../components/IndependenceNotice';
 import { getCountry, formatMoney } from '../utils/countries';
 import { matchStudentCountry } from '../utils/detectCountry';
 
@@ -324,6 +325,7 @@ function RequestPayment() {
               <button type="submit" className="cp-btn cp-btn--primary cp-btn--lg cp-btn--block" disabled={loading || !termsAccepted}>
                 {loading ? <><span className="cp-spinner" /> Preparing…</> : 'Choose how to pay'}
               </button>
+              <IndependenceNotice variant="inline" />
             </form>
           </>
         ) : (

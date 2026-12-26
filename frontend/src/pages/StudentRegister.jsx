@@ -4,6 +4,7 @@ import { studentAPI } from '../api/api';
 import { useAuth } from '../utils/AuthContext';
 import { COUNTRY_LIST, getCountry } from '../utils/countries';
 import { detectCountry, rememberCountryChoice } from '../utils/detectCountry';
+import IndependenceNotice from '../components/IndependenceNotice';
 
 const EMPTY_FORM = { name: '', countryCode: 'GH', byuId: '', email: '', phone: '', password: '', confirmPassword: '' };
 
@@ -150,6 +151,7 @@ function StudentRegister() {
           {loading ? <><span className="cp-spinner" /> Creating account…</> : 'Create account'}
         </button>
         <p className="cp-auth__switch">Already have an account? <Link to="/login">Sign in</Link></p>
+        <IndependenceNotice variant="inline" />
       </form>
     </div>
   );
