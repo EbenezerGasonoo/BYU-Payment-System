@@ -25,7 +25,11 @@ for (const name of Object.keys(emailService)) {
 
 const hubtel = { status: 'pending' };
 const hubtelService = require('../utils/hubtelService');
-hubtelService.checkPaymentStatus = async () => ({ success: true, data: { status: hubtel.status } });
+hubtelService.checkPaymentStatus = async (reference) => {
+  record('hubtelStatus', reference);
+  const paid = hubtel.paidReference ? reference === hubtel.paidReference : hubtel.status === 'paid';
+  return { success: true, data: { status: paid ? 'paid' : 'unpaid' } };
+};
 hubtelService.initiatePayment = async (...args) => {
   record('hubtelCheckout', args);
   return { success: true, data: { checkoutUrl: 'https://checkout.example.test', checkoutId: 'chk-1' } };
@@ -144,6 +148,7 @@ beforeEach(() => {
   rows.clear();
   for (const key of Object.keys(calls)) delete calls[key];
   hubtel.status = 'pending';
+  hubtel.paidReference = null;
   smsFails = false;
   paystack.result = paystackOk();
 });
@@ -204,6 +209,21 @@ describe('Hubtel', () => {
     const r = makeRequest();
     await send('POST', '/student/initiate-hubtel-payment', { paymentReference: r.paymentReference });
     assert.equal(calls.hubtelCheckout[0][6], `https://app.example.test/track/${r.requestToken}`);
+  });
+
+  test('each new attempt gets its own reference, and paying on any of them counts', async () => {
+    const paymentReference = 'BYU-1700000000000-ABCDEF12';
+    const r = makeRequest({ paymentReference, hubtelCheckoutId: null });
+    const start = () => send('POST', '/student/initiate-hubtel-payment', { paymentReference });
+    await start();
+    await start();
+    assert.deepEqual(calls.hubtelCheckout.map((c) => c[1]), [paymentReference, `${paymentReference}-2`]);
+    assert.ok(calls.hubtelCheckout.every((c) => c[1].length <= 32));
+
+    hubtel.paidReference = paymentReference;
+    await hubtelCallback({ paymentReference: `${paymentReference}-2` });
+    assert.equal(r.paymentStatus, 'paid');
+    assert.equal((await start()).status, 409);
   });
 
   test('a success callback is ignored until Hubtel confirms it', async () => {

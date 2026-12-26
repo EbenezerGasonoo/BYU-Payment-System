@@ -59,6 +59,7 @@ const cardRequestSchema = new mongoose.Schema({
   paymentGateway:     { type: String, default: 'hubtel' },
   gatewayReference:   { type: String, default: null },
   hubtelCheckoutId:   { type: String, default: null },
+  hubtelClientReferences: { type: [String], default: [] }, // one per checkout opened, oldest first
   mtnReferenceId:     { type: String, default: null },
   mtnTransactionId:   { type: String, default: null },
   cardStatus:         { type: String, enum: ['active', 'frozen', 'terminated', 'pending'], default: 'pending' },

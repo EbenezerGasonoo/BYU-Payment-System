@@ -575,11 +575,23 @@ router.post('/request-card', requireStudent, async (req, res) => {
 
 // Ask Hubtel directly whether a card request's checkout was paid.
 // Client-supplied or callback-supplied "paid" claims are not trusted on their own.
-const isConfirmedByHubtel = async (cardRequest) => {
-  if (!cardRequest.hubtelCheckoutId) return false;
-  const hubtelResult = await checkPaymentStatus(cardRequest.hubtelCheckoutId);
-  return hubtelResult.success && hubtelResult.data.status === 'paid';
+// Every checkout this request opened is checked, since the student may pay on an earlier one.
+const hubtelReferencesOf = (cardRequest) => {
+  const references = cardRequest.hubtelClientReferences || [];
+  if (references.length) return [...references];
+  // Checkouts opened before the list existed all used the payment reference itself
+  return cardRequest.hubtelCheckoutId ? [cardRequest.paymentReference] : [];
 };
+const isConfirmedByHubtel = async (cardRequest) => {
+  for (const reference of hubtelReferencesOf(cardRequest)) {
+    const hubtelResult = await checkPaymentStatus(reference);
+    if (hubtelResult.success && hubtelResult.data.status === 'paid') return true;
+  }
+  return false;
+};
+// Hubtel refuses a reused reference, so a second attempt is sent as "<paymentReference>-2" and so on
+const paymentReferenceOf = (hubtelReference) =>
+  String(hubtelReference).replace(/^(BYU-\d+-[0-9A-F]{8})-\d+$/, '$1');
 
 // Verify payment and complete card request
 router.post('/verify-payment', requireStudent, async (req, res) => {
@@ -667,11 +679,9 @@ router.get('/check-payment-status/:paymentReference', requireStudent, async (req
       });
     }
 
-    // If we have a Hubtel Checkout ID, check with Hubtel
-    if (cardRequest.hubtelCheckoutId) {
-      const hubtelResult = await checkPaymentStatus(cardRequest.hubtelCheckoutId);
-
-      if (hubtelResult.success && hubtelResult.data.status === 'paid') {
+    // If a Hubtel checkout was opened, check with Hubtel
+    if (hubtelReferencesOf(cardRequest).length) {
+      if (await isConfirmedByHubtel(cardRequest)) {
         // Update status to paid
         cardRequest.paymentStatus = 'paid';
         cardRequest.paymentVerifiedAt = new Date();
@@ -743,8 +753,17 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
     if (!isCediRequest(cardRequest)) {
       return res.status(400).json({ success: false, message: 'Mobile Money through Hubtel is only for payments in Ghana cedis' });
     }
+    if (cardRequest.paymentStatus === 'paid') {
+      return res.status(409).json({ success: false, message: 'This request is already paid.' });
+    }
     // Charge the amount stored at request time, not whatever the client sends
     const amount = cardRequest.totalPaidGHS;
+
+    // Saved before calling Hubtel, so a reference is never reused and a callback can always be matched
+    const earlier = hubtelReferencesOf(cardRequest);
+    const hubtelReference = earlier.length ? `${paymentReference}-${earlier.length + 1}` : paymentReference;
+    cardRequest.hubtelClientReferences = [...earlier, hubtelReference];
+    await cardRequest.save();
 
     console.log('🎯 Initiating Hubtel Online Checkout:', {
       phoneNumber,
@@ -761,7 +780,7 @@ router.post('/initiate-hubtel-payment', requireStudent, async (req, res) => {
     // Initiate Hubtel Online Checkout
     const result = await initiatePayment(
       amount,
-      paymentReference,
+      hubtelReference,
       `BYU Virtual Card Payment - ${studentName || 'Student'}`,
       studentName || 'Student',
       studentEmail || '',
@@ -819,7 +838,7 @@ router.post('/hubtel-callback', async (req, res) => {
 
       if (clientReference) {
         const cardRequest = await CardRequest.findOne({
-          where: { paymentReference: clientReference },
+          where: { paymentReference: paymentReferenceOf(clientReference) },
           include: [{ model: Student, as: 'student' }]
         });
 
@@ -852,7 +871,7 @@ router.post('/hubtel-callback', async (req, res) => {
       
       if (clientReference) {
         const cardRequest = await CardRequest.findOne({
-          where: { paymentReference: clientReference }
+          where: { paymentReference: paymentReferenceOf(clientReference) }
         });
 
         if (cardRequest && cardRequest.paymentStatus !== 'paid') {
