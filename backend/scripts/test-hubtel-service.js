@@ -45,3 +45,17 @@ test('unpaid is not paid', async () => {
   reply = { responseCode: '0000', data: { status: 'Unpaid' } };
   assert.equal((await checkPaymentStatus('ref-1')).data.status, 'unpaid');
 });
+
+test('with a relay set, the check goes there with the shared secret', async () => {
+  process.env.HUBTEL_RELAY_URL = 'https://relay.example.test/';
+  process.env.HUBTEL_RELAY_SECRET = 's'.repeat(32);
+  delete require.cache[require.resolve('../utils/hubtelService')];
+  const relayed = require('../utils/hubtelService');
+  reply = { responseCode: '0000', data: { status: 'Paid' } };
+  assert.equal((await relayed.checkPaymentStatus('ref-1')).data.status, 'paid');
+  assert.equal(sent.url, 'https://relay.example.test/');
+  assert.equal(sent.options.headers['X-Relay-Secret'], 's'.repeat(32));
+  assert.match(sent.options.headers['X-Hubtel-Authorization'], /^Basic /);
+  assert.equal(sent.options.headers.Authorization, undefined);
+  assert.equal(sent.options.maxRedirects, 0);
+});

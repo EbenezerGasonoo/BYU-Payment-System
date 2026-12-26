@@ -5,6 +5,11 @@ const HUBTEL_CLIENT_ID = process.env.HUBTEL_API_ID || process.env.HUBTEL_CLIENT_
 const HUBTEL_CLIENT_SECRET = process.env.HUBTEL_API_KEY || process.env.HUBTEL_CLIENT_SECRET;
 const HUBTEL_CHECKOUT_URL = process.env.HUBTEL_CHECKOUT_URL || 'https://payproxyapi.hubtel.com/items/initiate';
 const HUBTEL_STATUS_URL = process.env.HUBTEL_STATUS_URL || 'https://api-txnstatus.hubtel.com';
+// Optional: our relay on a server whose IP Hubtel approved (see /relay). Without it, checks go straight to Hubtel.
+const HUBTEL_RELAY_URL = (process.env.HUBTEL_RELAY_URL || '').trim();
+const HUBTEL_RELAY_SECRET = (process.env.HUBTEL_RELAY_SECRET || '').trim();
+const USE_RELAY = Boolean(HUBTEL_RELAY_URL && HUBTEL_RELAY_SECRET);
+if (USE_RELAY && !HUBTEL_RELAY_URL.startsWith('https://')) throw new Error('HUBTEL_RELAY_URL must start with https://');
 // The Collection (POS Sales) account number; Hubtel requires it to start a checkout and to check one
 const HUBTEL_ACCOUNT_NUMBER = (process.env.HUBTEL_POS_SALES_ID || '').trim();
 const HUBTEL_CALLBACK_URL = process.env.HUBTEL_CALLBACK_URL || `${process.env.BACKEND_URL || 'http://localhost:3000'}/api/student/hubtel-callback`;
@@ -135,14 +140,16 @@ const checkPaymentStatus = async (clientReference) => {
     const authToken = Buffer.from(`${HUBTEL_CLIENT_ID}:${HUBTEL_CLIENT_SECRET}`).toString('base64');
 
     const response = await axios.get(
-      `${HUBTEL_STATUS_URL}/transactions/${encodeURIComponent(HUBTEL_ACCOUNT_NUMBER)}/status`,
+      USE_RELAY
+        ? HUBTEL_RELAY_URL
+        : `${HUBTEL_STATUS_URL}/transactions/${encodeURIComponent(HUBTEL_ACCOUNT_NUMBER)}/status`,
       {
         params: { clientReference },
         timeout: 20000,
-        headers: {
-          'Authorization': `Basic ${authToken}`,
-          'Accept': 'application/json'
-        }
+        maxRedirects: USE_RELAY ? 0 : 5, // never carry the login to another address
+        headers: USE_RELAY
+          ? { 'X-Relay-Secret': HUBTEL_RELAY_SECRET, 'X-Hubtel-Authorization': `Basic ${authToken}`, 'Accept': 'application/json' }
+          : { 'Authorization': `Basic ${authToken}`, 'Accept': 'application/json' }
       }
     );
 
