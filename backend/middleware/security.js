@@ -7,7 +7,8 @@ const DEV_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 function allowedOrigins() {
   return [
     process.env.FRONTEND_URL,
-    'https://byupay.vercel.app',
+    'https://knektpay.com',
+    'https://byupay.vercel.app', // old address, kept so existing links and installs still work
     ...(process.env.CORS_ORIGINS || '').split(',')
   ]
     .map((o) => (o || '').trim().replace(/\/$/, ''))

@@ -17,7 +17,7 @@ function toInternational(phone, country) {
 function cardReadyMessage(request, now = Date.now()) {
   const last4 = String(request.virtualCardNumber || '').replace(/\D/g, '').slice(-4);
   const hours = request.expiresAt ? Math.max(1, Math.round((new Date(request.expiresAt).getTime() - now) / 3600000)) : null;
-  const base = (process.env.FRONTEND_URL || 'https://byupay.vercel.app').replace(/\/$/, '');
+  const base = (process.env.FRONTEND_URL || 'https://knektpay.com').replace(/\/$/, '');
   const expiry = hours ? ` Use it within ${hours} hour${hours === 1 ? '' : 's'}.` : '';
   return `Knektpay: your USD card ending ${last4} is ready.${expiry} Open ${base}/track/${request.requestToken}`;
 }

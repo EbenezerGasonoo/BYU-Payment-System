@@ -183,7 +183,7 @@ export default function AdminNotifications({ adminKey, onClose }) {
     if (!serverEnabled) blocker = 'Notifications are not set up on the server yet. Add the VAPID keys on Railway (see the README), then reopen this panel.';
     else if (isIOS && !installed) blocker = 'On iPhone and iPad, notifications only work in the installed app. Install it first (steps above), then open KP Admin from your Home Screen and come back here.';
     else if (!pushSupported()) blocker = 'This browser does not support notifications. Try Chrome on Android or a computer, or the installed app on iPhone.';
-    else if (!hasWorker) blocker = 'Notifications need the live site (byupay.vercel.app). They do not work in a local preview.';
+    else if (!hasWorker) blocker = 'Notifications need the live site (knektpay.com). They do not work in a local preview.';
     else if (permission === 'denied') blocker = 'Notifications are blocked for this site. Allow them in your browser or phone settings, then reopen this panel.';
   }
 
