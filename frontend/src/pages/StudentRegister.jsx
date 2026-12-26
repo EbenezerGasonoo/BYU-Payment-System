@@ -86,10 +86,14 @@ function StudentRegister() {
             <label htmlFor="countryCode">Country you pay from</label>
             <select id="countryCode" name="countryCode" value={formData.countryCode} onChange={handleChange} required>
               {COUNTRY_LIST.map((c) => (
-                <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>
+                <option key={c.code} value={c.code}>{c.name} ({c.comingSoon ? 'payments coming soon' : c.currency})</option>
               ))}
             </select>
-            <small>You pay in {country.currencyName} by {country.payWith}.</small>
+            <small>
+              {country.comingSoon
+                ? `Payments from ${country.name} are coming soon. You can create your account now, but you cannot request a card yet.`
+                : `You pay in ${country.currencyName} by ${country.payWith}.`}
+            </small>
           </div>
           <div className="cp-field">
             <label htmlFor="phone">{country.phoneLabel}</label>
