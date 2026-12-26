@@ -10,7 +10,6 @@ const {
   sendPasswordChangeConfirmationEmail
 } = require('../utils/emailService');
 const { initiatePayment, checkPaymentStatus } = require('../utils/hubtelService');
-const mtnMomoService = require('../utils/mtnMomoService');
 const paymentGatewayService = require('../utils/paymentGatewayService');
 const cardProviderService = require('../utils/cardProviderService');
 const cardIssuers = require('../utils/cardIssuers');
@@ -882,124 +881,6 @@ router.post('/hubtel-callback', async (req, res) => {
 router.get('/hubtel-callback', (req, res) => {
   console.log('📥 Hubtel callback received (GET - verification):', req.query);
   res.status(200).send('OK');
-});
-
-// Initiate MTN MoMo Payment (Request to Pay)
-router.post('/initiate-mtn-payment', requireStudent, async (req, res) => {
-  try {
-    const { phoneNumber, paymentReference, description } = req.body;
-
-    const cardRequest = await CardRequest.findOne({ where: { paymentReference } });
-    if (!cardRequest || !canAccessStudent(req, cardRequest.studentId)) {
-      return notFoundOrForbidden(res);
-    }
-    if (!isCediRequest(cardRequest)) {
-      return res.status(400).json({ success: false, message: 'MTN MoMo is only for payments in Ghana cedis' });
-    }
-    // Charge the amount stored at request time, not whatever the client sends
-    const amount = cardRequest.totalPaidGHS;
-
-    console.log('🎯 Initiating MTN MoMo Request to Pay:', {
-      phoneNumber,
-      amount,
-      paymentReference
-    });
-
-    // Call MTN MoMo API to send payment prompt
-    const result = await mtnMomoService.requestToPay(
-      phoneNumber,
-      amount,
-      paymentReference,
-      description || 'BYU Virtual Card Payment'
-    );
-
-    if (result.success) {
-      // Update card request with MTN reference ID
-      cardRequest.mtnReferenceId = result.data.referenceId;
-      await cardRequest.save();
-
-      res.json({
-        success: true,
-        message: 'Payment prompt sent to customer phone',
-        data: {
-          referenceId: result.data.referenceId,
-          status: result.data.status,
-          message: result.data.message
-        }
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        message: 'Failed to initiate MTN MoMo payment',
-        error: result.error,
-        details: result.details
-      });
-    }
-  } catch (error) {
-    console.error('Error initiating MTN MoMo payment:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
-});
-
-// Check MTN MoMo Payment Status
-router.post('/check-mtn-payment', requireStudent, async (req, res) => {
-  try {
-    const { paymentReference } = req.body;
-
-    const cardRequest = await CardRequest.findOne({
-      where: { paymentReference },
-      include: [{ model: Student, as: 'student' }]
-    });
-    if (!cardRequest || !canAccessStudent(req, cardRequest.studentId) || !cardRequest.mtnReferenceId) {
-      return notFoundOrForbidden(res);
-    }
-
-    // Only check the MTN transaction created for this request; a client-supplied
-    // referenceId could point at someone else's (or a smaller) successful payment
-    const referenceId = cardRequest.mtnReferenceId;
-    console.log('🔍 Checking MTN MoMo payment status:', referenceId);
-
-    const result = await mtnMomoService.checkPaymentStatus(referenceId);
-
-    if (result.success) {
-      // If payment is successful, update card request
-      if (result.data.status === 'SUCCESSFUL') {
-        if (cardRequest.paymentStatus !== 'paid') {
-          cardRequest.paymentStatus = 'paid';
-          cardRequest.paymentVerifiedAt = new Date();
-          cardRequest.mtnTransactionId = result.data.financialTransactionId;
-          await cardRequest.save();
-
-          console.log('✅ MTN Payment verified for:', paymentReference);
-
-          // Notify admin
-          await notifyAdminNewRequest(cardRequest.student, cardRequest);
-        }
-      }
-
-      res.json({
-        success: true,
-        data: result.data
-      });
-    } else {
-      res.status(400).json({
-        success: false,
-        message: 'Failed to check payment status',
-        error: result.error
-      });
-    }
-  } catch (error) {
-    console.error('Error checking MTN payment status:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Server error',
-      error: error.message
-    });
-  }
 });
 
 // Get student dashboard info

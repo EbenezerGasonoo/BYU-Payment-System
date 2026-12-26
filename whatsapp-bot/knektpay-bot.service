@@ -1,0 +1,15 @@
+[Unit]
+Description=Knektpay WhatsApp support bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/opt/knektpay-bot
+ExecStart=/usr/bin/python3 /opt/knektpay-bot/bot.py serve
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

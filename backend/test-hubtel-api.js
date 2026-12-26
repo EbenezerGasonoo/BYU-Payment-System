@@ -3,7 +3,7 @@ require('dotenv').config({ path: './backend/.env' });
 const axios = require('axios');
 
 const HUBTEL_CLIENT_ID = process.env.HUBTEL_API_ID || 'GR69OD8';
-const HUBTEL_CLIENT_SECRET = process.env.HUBTEL_API_KEY || '04abf4cbb3c041839c1c3af89c3ebea2';
+const HUBTEL_CLIENT_SECRET = process.env.HUBTEL_API_KEY || '';
 
 console.log('\n🔍 Testing Hubtel API Endpoints...\n');
 console.log('Credentials:');

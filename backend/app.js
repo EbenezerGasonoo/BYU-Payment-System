@@ -10,6 +10,8 @@ const adminRoutes = require('./routes/adminRoutes');
 const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const adminPushRoutes = require('./routes/adminPushRoutes');
 const contactRoutes = require('./routes/contactRoutes');
+const botRoutes = require('./routes/botRoutes');
+const koraRoutes = require('./routes/koraRoutes');
 
 function createApp() {
   const app = express();
@@ -74,12 +76,16 @@ function createApp() {
   app.use('/api/admin-auth/request-code', authLimiter);
   app.use('/api/admin-auth/verify-code', authLimiter);
 
+  // Kora Mobile Money, test mode only (off unless KORA_TEST_CHECKOUT=true on a local database)
+  app.use('/api/student/kora', koraRoutes);
   app.use('/api/student', studentRoutes);
   app.use('/api/students', studentRoutes);
   app.use('/api/admin-auth', adminAuthRoutes);
   app.use('/api/admin/push', adminPushRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/contact', contactRoutes);
+  // WhatsApp support bot: read-only status lookups, protected by BOT_API_KEY
+  app.use('/api/bot', botRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

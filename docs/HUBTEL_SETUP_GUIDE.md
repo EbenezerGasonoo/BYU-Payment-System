@@ -10,7 +10,7 @@ Follow these steps to get Hubtel payments working:
 
 You already have these credentials:
 - **Client ID (API ID):** `GR69OD8`
-- **Client Secret (API Key):** `04abf4cbb3c041839c1c3af89c3ebea2`
+- **Client Secret (API Key):** `YOUR_HUBTEL_API_KEY`
 
 **If you need to verify or get new ones:**
 1. Log in to Hubtel Dashboard: https://hubtel.com
@@ -28,7 +28,7 @@ Add these to your `backend/.env` file:
 ```env
 # Hubtel Online Checkout Configuration
 HUBTEL_API_ID=GR69OD8
-HUBTEL_API_KEY=04abf4cbb3c041839c1c3af89c3ebea2
+HUBTEL_API_KEY=YOUR_HUBTEL_API_KEY
 HUBTEL_CHECKOUT_URL=https://payproxyapi.hubtel.com/items/initiate
 
 # Your Application URLs
@@ -55,7 +55,7 @@ Value: GR69OD8
 **Variable 2:**
 ```
 Name: HUBTEL_API_KEY
-Value: 04abf4cbb3c041839c1c3af89c3ebea2
+Value: YOUR_HUBTEL_API_KEY
 ```
 
 **Variable 3:**

@@ -95,15 +95,6 @@ export const studentAPI = {
     return res.data;
   },
 
-  initiateMtnPayment: async (data) => {
-    const res = await api.post('/student/initiate-mtn-payment', data);
-    return res.data;
-  },
-
-  checkMtnPayment: async (data) => {
-    const res = await api.post('/student/check-mtn-payment', data);
-    return res.data;
-  }
 };
 
 export default api;

@@ -11,16 +11,12 @@ Your Railway IP: **208.77.244.86** needs whitelisting
 ## 📖 Essential Guides
 
 ### Payment Integration:
-- **[PAYMENT_INTEGRATION_COMPLETE.md](./PAYMENT_INTEGRATION_COMPLETE.md)** - Complete payment system overview
+- **[HUBTEL_SETUP_GUIDE.md](./HUBTEL_SETUP_GUIDE.md)** - Hubtel Online Checkout setup
 - **[HUBTEL_IP_WHITELISTING_GUIDE.md](./HUBTEL_IP_WHITELISTING_GUIDE.md)** - How to whitelist your IP with Hubtel
-- **[HUBTEL_DIRECT_DEBIT_SETUP.md](./HUBTEL_DIRECT_DEBIT_SETUP.md)** - Hubtel Direct Debit API reference
 
 ### Configuration:
 - **[RAILWAY_ENV_SETUP.md](./RAILWAY_ENV_SETUP.md)** - Railway environment variables (copy & paste ready)
 - **[ROUTES_REFERENCE.md](./ROUTES_REFERENCE.md)** - All API endpoints reference
-
-### Future Implementation:
-- **[MTN_MOMO_SETUP_GUIDE.md](./MTN_MOMO_SETUP.md)** - MTN MoMo API integration (when needed)
 
 ---
 
@@ -61,9 +57,6 @@ Your Railway IP: **208.77.244.86** needs whitelisting
 **Railway Support:**
 - Email: team@railway.app
 - Dashboard: https://railway.app
-
-**MTN MoMo Developer:**
-- Portal: https://momodeveloper.mtn.com
 
 ---
 

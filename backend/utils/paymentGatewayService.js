@@ -1,6 +1,5 @@
 /**
- * West Africa Multi-Gateway Payment Router & FX Exchange Rate Service
- * Supports Ghana (GHS), Nigeria (NGN), Francophone West Africa (XOF), Liberia (LRD), Sierra Leone (SLE)
+ * Paystack checkout, exchange rates and per-country payment settings (Ghana and Nigeria)
  */
 
 const axios = require('axios');
@@ -17,11 +16,7 @@ const DEFAULT_RATES = {
 
 const COUNTRY_CONFIGS = {
   GH: { name: 'Ghana', currency: 'GHS', flag: '🇬🇭', dialCode: '+233', defaultGateway: 'hubtel' },
-  NG: { name: 'Nigeria', currency: 'NGN', flag: '🇳🇬', dialCode: '+234', defaultGateway: 'paystack' },
-  CI: { name: "Côte d'Ivoire", currency: 'XOF', flag: '🇨🇮', dialCode: '+225', defaultGateway: 'paystack' },
-  SN: { name: 'Senegal', currency: 'XOF', flag: '🇸🇳', dialCode: '+221', defaultGateway: 'wave' },
-  LR: { name: 'Liberia', currency: 'LRD', flag: '🇱🇷', dialCode: '+231', defaultGateway: 'flutterwave' },
-  SL: { name: 'Sierra Leone', currency: 'SLE', flag: '🇸🇱', dialCode: '+232', defaultGateway: 'flutterwave' }
+  NG: { name: 'Nigeria', currency: 'NGN', flag: '🇳🇬', dialCode: '+234', defaultGateway: 'paystack' }
 };
 
 // Countries students can register and pay from today (pilot: Ghana and Nigeria)

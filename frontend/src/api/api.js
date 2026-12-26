@@ -78,13 +78,29 @@ export const studentAPI = {
     return response.data;
   },
 
-  initiateMtnPayment: async (data) => {
-    const response = await axios.post(`${API_BASE_URL}/student/initiate-mtn-payment`, data);
+  // Kora Mobile Money, test mode only
+  koraConfig: async () => {
+    const response = await axios.get(`${API_BASE_URL}/student/kora/config`);
     return response.data;
   },
 
-  checkMtnPayment: async (data) => {
-    const response = await axios.post(`${API_BASE_URL}/student/check-mtn-payment`, data);
+  koraCharge: async (paymentReference, phoneNumber) => {
+    const response = await axios.post(`${API_BASE_URL}/student/kora/charge`, { paymentReference, phoneNumber });
+    return response.data;
+  },
+
+  koraOtp: async (paymentReference, otp) => {
+    const response = await axios.post(`${API_BASE_URL}/student/kora/otp`, { paymentReference, otp });
+    return response.data;
+  },
+
+  koraSimulateApproval: async (paymentReference) => {
+    const response = await axios.post(`${API_BASE_URL}/student/kora/simulate-approval`, { paymentReference });
+    return response.data;
+  },
+
+  koraStatus: async (paymentReference) => {
+    const response = await axios.get(`${API_BASE_URL}/student/kora/status/${encodeURIComponent(paymentReference)}`);
     return response.data;
   },
 

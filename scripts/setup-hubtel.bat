@@ -11,7 +11,7 @@ echo.
 echo For LOCAL development (backend/.env file):
 echo.
 echo HUBTEL_API_ID=GR69OD8
-echo HUBTEL_API_KEY=04abf4cbb3c041839c1c3af89c3ebea2
+echo HUBTEL_API_KEY=YOUR_HUBTEL_API_KEY
 echo HUBTEL_CHECKOUT_URL=https://payproxyapi.hubtel.com/items/initiate
 echo BACKEND_URL=http://localhost:3000
 echo FRONTEND_URL=http://localhost:5173

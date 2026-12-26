@@ -9,7 +9,10 @@
     "test": "node test-server.js",
     "test:issuers": "node scripts/test-card-issuers.js",
     "test:payments": "node --test scripts/test-payment-flow.js",
-    "test:payment-gate": "node scripts/test-payment-gate.js"
+    "test:payment-gate": "node scripts/test-payment-gate.js",
+    "test:kora": "node --test scripts/test-kora-service.js scripts/test-kora-checkout.js",
+    "kora:sandbox": "node scripts/kora-sandbox.js",
+    "kora:demo": "node scripts/kora-demo.js"
   },
   "keywords": [
     "byu",
