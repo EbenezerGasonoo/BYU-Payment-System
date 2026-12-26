@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import HubtelPayment from '../components/HubtelPayment';
 import PaystackPayment from '../components/PaystackPayment';
 import { getCountry, formatMoney } from '../utils/countries';
+import { matchStudentCountry } from '../utils/detectCountry';
 
 function RequestPayment() {
   const [formData, setFormData] = useState({
@@ -37,7 +38,14 @@ function RequestPayment() {
     let studentCountry = getCountry('GH');
     const loadCountry = savedByuId
       ? studentAPI.getDashboard(savedByuId)
-        .then((res) => { studentCountry = getCountry(res.data?.student?.countryCode); })
+        .then(async (res) => {
+          const student = res.data?.student;
+          const switched = await matchStudentCountry(student, res.data?.cardRequests);
+          studentCountry = getCountry((switched || student)?.countryCode);
+          if (switched) {
+            setMessage({ type: 'info', text: `It looks like you are in ${studentCountry.name}, so you now pay in ${studentCountry.currencyName}. You can change this on your dashboard.` });
+          }
+        })
         .catch(() => {})
       : Promise.resolve();
     loadCountry.then(() => {
